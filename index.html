@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a2744">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HUB IQ">
+<link rel="apple-touch-icon" href="icons/icon-152x152.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+<title>HUB Queue — Light Clean</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+<style>
+  :root{ --bg:#fff;--surface:#fff;--surface2:#f3f5f8;--line:#e3e8ef;--text:#1b2433;--muted:#6b7686;--accent:#FFCC00;--ink:#1a1a1a;--accent2:#D40511;--queue:#D40511;--tb:#D40511;--tbink:#fff;--ok:#1a9c34;--okbg:#e4f6e8;--radius:16px;--nls:.5px;--fb:'Barlow';--fn:'Bebas Neue';--appbg:#eef1f5;--apptext:#1b2433;--appmuted:#6b7686;--appline:#e3e8ef;--appsurf:#fff;--topbg:rgba(255,255,255,.92); }
+  :root{--warn:#ffb020;--bad:#ff5a52;--info:#4aa3ff}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:var(--fb),sans-serif;background:var(--appbg);color:var(--apptext);min-height:100vh;-webkit-font-smoothing:antialiased}
+  .num{font-family:var(--fn),sans-serif;font-weight:800;letter-spacing:var(--nls)}
+
+  /* top bar */
+  .top{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:6px;padding:10px 16px;background:var(--topbg);backdrop-filter:blur(10px);border-bottom:1px solid var(--appline);flex-wrap:wrap}
+  .rt{font-size:12.5px}
+  .brand{display:flex;align-items:center;gap:9px;margin-right:auto}
+  .brand .bar{width:9px;height:22px;background:var(--accent);border-radius:2px}
+  .brand b{font-family:'Barlow Semi Condensed';font-weight:700;font-size:16px;letter-spacing:.5px;color:var(--apptext)}
+  .brand small{color:var(--appmuted);font-weight:600;font-size:11.5px;letter-spacing:1px}
+  .rt{font-family:'Barlow';font-weight:600;font-size:13px;color:var(--appmuted);background:transparent;border:1px solid transparent;padding:8px 13px;border-radius:9px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:6px}
+  .rt:hover{background:var(--appsurf)}
+  .rt.on{color:var(--ink);background:var(--accent)}
+  .rt .dc{width:7px;height:7px;border-radius:50%}
+  .clk{font-family:'Bebas Neue';font-size:18px;color:var(--accent2);margin-left:6px;min-width:72px;text-align:right}
+
+  .wrap{max-width:1200px;margin:0 auto;padding:22px 18px 60px}
+  .view{display:none}.view.on{display:block;animation:fd .3s ease}
+  @keyframes fd{from{opacity:0;transform:translateY(6px)}}
+  @keyframes slin{from{opacity:0;transform:translateX(18px)}}
+  #p1-body .paged.page2 .pg-b,#p2-body .paged.page2 .pg-b{animation:slin .3s ease}
+  #p1-body .paged.page1 .pg-a,#p2-body .paged.page1 .pg-a{animation:slin .3s ease}
+  .sb:active,.vbtn:active,.p3f:active,.djump:active,.pgnext:active,.pgback:active,.cbtn:active,.rt:active,.p3t:active,.mg-subtab .mst:active{transform:scale(.96)}
+  .toast-wrap{position:absolute;top:12px;left:0;right:0;z-index:9999;display:flex;flex-direction:column;gap:7px;align-items:center;pointer-events:none;padding:0 12px}
+  .toast{background:#1b2433;color:#fff;border-radius:12px;padding:11px 16px;font-size:13.5px;font-weight:700;font-family:var(--fb);display:flex;align-items:center;gap:8px;box-shadow:0 6px 22px rgba(0,0,0,.3);animation:tin .32s cubic-bezier(.2,.9,.3,1);max-width:94%;text-align:center;line-height:1.3}
+  .toast.ok{background:#1a9c34}.toast.info{background:#1763a6}.toast.warn{background:var(--accent2)}
+  .toast.out{animation:tout .3s ease forwards}
+  @keyframes tin{from{opacity:0;transform:translateY(-16px)}}
+  @keyframes tout{to{opacity:0;transform:translateY(-12px)}}
+  .slogin{position:absolute;inset:0;z-index:30;background:linear-gradient(165deg,#0c1424 0%,#1a2740 100%);display:flex;align-items:center;justify-content:center;padding:22px 24px;border-radius:inherit;animation:fd .3s ease;overflow-y:auto}
+  .slogin.hide{display:none}
+  .slg-box{width:100%;max-width:290px;display:flex;flex-direction:column;align-items:center;gap:9px;text-align:center}
+  .slg-inp{width:100%;padding:12px 14px;border:1px solid rgba(255,255,255,.18);border-radius:11px;font-size:14px;font-family:var(--fb);background:rgba(255,255,255,.07);color:#fff;box-sizing:border-box}
+  .slg-inp::placeholder{color:rgba(255,255,255,.45)}
+  .slg-inp:focus{outline:none;border-color:rgba(255,255,255,.5)}
+  .slg-btn{width:100%;padding:13px;color:#fff;border:none;border-radius:11px;font-size:15px;font-weight:800;font-family:var(--fb);cursor:pointer}
+  .slg-btn:active{transform:scale(.97)}
+  .slg-hint{font-size:10.5px;color:rgba(255,255,255,.6);line-height:1.5}
+
+  .rhead{display:flex;align-items:flex-start;gap:15px;margin-bottom:20px;flex-wrap:wrap}
+  .rhead .ic{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-size:23px;flex:none;background:var(--appsurf);border:1px solid var(--appline)}
+  .rhead h1{font-family:'Barlow Semi Condensed';font-weight:700;font-size:24px;letter-spacing:.5px;color:var(--apptext)}
+  .rhead .who{color:var(--appmuted);font-size:13.5px;margin-top:2px}
+  .hint{font-size:12px;color:var(--appmuted);background:var(--appsurf);border:1px dashed var(--appline);border-radius:9px;padding:8px 12px;margin-top:9px;display:inline-block}
+  .hint b{color:var(--accent2)}
+
+  /* phone */
+  .stage{display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start;justify-content:center}
+  .ph{width:270px;background:#04060a;border:7px solid #04060a;border-radius:34px;box-shadow:0 18px 50px rgba(0,0,0,.5);overflow:hidden;flex:none}
+  .scr{background:var(--bg);min-height:540px;display:flex;flex-direction:column;border-radius:27px;overflow:hidden}
+  .sb{display:flex;justify-content:space-between;padding:8px 16px 0;font-size:10.5px;color:var(--muted);font-weight:700}
+  .tb{background:var(--tb);padding:15px 17px}
+  .tb .tt{color:var(--tbink);font-weight:800;font-size:15px}
+  .tb .st{color:var(--tbink);opacity:.82;font-size:11px;margin-top:1px}
+  .bd{padding:16px;flex:1;display:flex;flex-direction:column}
+  .ph .scr{max-height:780px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .ph .bd{min-height:0}
+
+  .fld{margin-bottom:10px}
+  .lb{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:5px}
+  .inp{background:var(--surface2);border:1px solid var(--line);border-radius:calc(var(--radius) - 5px);padding:11px;font-size:13.5px;font-weight:700;color:var(--text);display:flex;justify-content:space-between;align-items:center}
+  .inp .cv{color:var(--muted)}
+  .otp{display:flex;gap:6px}
+  .otp i{flex:1;aspect-ratio:1;background:var(--surface2);border:1px solid var(--line);border-radius:calc(var(--radius) - 5px);display:grid;place-items:center;font-family:var(--fn);font-weight:800;font-size:22px;color:var(--muted);font-style:normal}
+  .otp i.f{border-color:var(--accent);color:var(--accent)}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{font-size:12px;font-weight:700;padding:8px 12px;border-radius:calc(var(--radius) - 4px);border:1px solid var(--line);background:var(--surface2);color:var(--muted);cursor:pointer;user-select:none;transition:.12s}
+  .chip.on{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+  .go{margin-top:auto;background:var(--accent);color:var(--ink);border:none;border-radius:var(--radius);padding:13px;font-family:var(--fb);font-weight:800;font-size:15px;cursor:pointer;transition:.12s}
+  .go:active{transform:scale(.98)}
+  .go.gh{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+  .go:disabled{opacity:.4;cursor:not-allowed}
+
+  .qb{text-align:center;padding:8px 0 2px}
+  .qb .ql{font-size:10.5px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;font-weight:700;display:block}
+  .qb .qd{font-weight:800;color:var(--accent2);font-size:14px;display:block;margin-top:3px}
+  .qb .qn{font-family:var(--fn);font-weight:800;font-size:90px;line-height:.82;color:var(--queue);display:block;margin:4px 0;letter-spacing:var(--nls)}
+  .qb .qp{font-weight:700;font-size:12px;color:var(--text);display:block}
+  .pg{display:flex;gap:5px;margin:13px 0}
+  .pg i{flex:1;text-align:center;font-size:9.5px;font-weight:800;padding:7px 2px;border-radius:calc(var(--radius) - 7px);background:var(--surface2);border:1px solid var(--line);color:var(--muted);font-style:normal}
+  .pg i.now{background:var(--accent);color:var(--ink);border-color:var(--accent)}
+  .pg i.done{background:var(--okbg);color:var(--ok);border-color:var(--ok)}
+  .r3{display:flex;justify-content:space-around;background:var(--surface2);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin-bottom:11px}
+  .r3 div{text-align:center}
+  .r3 b{font-family:var(--fn);font-weight:800;font-size:28px;line-height:1;color:var(--text);display:block}
+  .r3 span{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:700}
+  .et{font-size:12px;color:var(--muted);text-align:center;line-height:1.5}.et b{color:var(--queue)}
+  .cban{background:var(--ok);color:#04210b;border-radius:var(--radius);padding:18px;text-align:center;font-weight:800}
+  .cban .d{font-family:var(--fn);font-weight:800;font-size:34px;display:block;margin-top:4px;letter-spacing:var(--nls)}
+  .doneico{font-family:var(--fn);font-size:80px;color:var(--ok);text-align:center;line-height:1;margin:20px 0 8px}
+
+  /* device frame (staff) — มือถือเป็นค่าเริ่มต้น ขยายเป็นแท็บเล็ตเมื่อจอกว้าง */
+  .tablet{width:300px;max-width:100%;background:#04060a;border:7px solid #04060a;border-radius:34px;box-shadow:0 18px 50px rgba(0,0,0,.5);overflow:hidden}
+  .tsc{background:var(--bg);min-height:560px;display:flex;flex-direction:column}
+  .tbar{display:flex;align-items:center;gap:10px;padding:11px 15px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .tbar .av{width:34px;height:34px;border-radius:9px;background:var(--ok);display:grid;place-items:center;font-weight:800;color:#04210b;font-size:13px;flex:none}
+  .tbar .nm{font-weight:700;font-size:14px;color:var(--text);white-space:nowrap}.tbar .rl{font-size:11px;color:var(--ok);font-weight:700;white-space:nowrap}
+  .tbar .me{display:flex;align-items:center;gap:9px;margin-right:auto;flex:1 1 auto;min-width:0}
+  .tbar .lk{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:5px 10px;border-radius:8px;flex:none;white-space:nowrap}
+  .tbody{padding:14px;display:grid;grid-template-columns:1fr;gap:13px;flex:1}
+  .tc{background:var(--surface);border:1px solid var(--line);border-radius:13px;padding:13px}
+  .tc h3{font-family:'Barlow Semi Condensed';font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:11px;display:flex;justify-content:space-between;align-items:center}
+  .cbtn{width:100%;background:var(--accent);color:var(--ink);border:none;border-radius:10px;padding:11px;font-weight:800;font-size:13.5px;margin-bottom:11px;cursor:pointer;transition:.12s}
+  .cbtn:active{transform:scale(.98)}.cbtn:disabled{opacity:.4;cursor:not-allowed}
+  .qm{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;margin-bottom:6px}
+  .qm .no{font-family:var(--fn);font-weight:800;font-size:17px;color:var(--accent2);min-width:48px;letter-spacing:var(--nls)}
+  .qm .pl{font-weight:700;font-size:12.5px;flex:1;color:var(--text)}.qm .w{font-size:11px;color:var(--muted)}
+  .bay{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:7px 9px;margin-bottom:6px;background:var(--surface2)}
+  .bay.busy{border-color:var(--ok);background:var(--okbg);box-shadow:inset 3px 0 0 0 var(--ok)}
+  .bay.idle{opacity:.5}
+  .bay .dt{width:9px;height:9px;border-radius:50%;background:var(--ok);flex:none}
+  .bay .bn{font-family:'Barlow Semi Condensed';font-weight:700;font-size:12px;min-width:48px;color:var(--ok)}
+  .bay.idle .bn{color:var(--muted)}
+  .bay .bt{flex:1;font-size:12px;color:var(--text)}.bay .bt .tk{font-family:var(--fn);font-size:14px;letter-spacing:var(--nls)}
+  .bay .tmr{font-family:var(--fn);font-size:14px;color:var(--ok);letter-spacing:var(--nls)}
+  .bay .fin{font-size:11px;font-weight:700;border:none;background:var(--ok);color:#04210b;border-radius:6px;padding:4px 9px;cursor:pointer}
+  .sec{font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin:4px 0 2px;display:flex;gap:6px;align-items:center}
+  .sec.l{color:var(--ok)}
+
+  /* manager desktop */
+  .desk{background:var(--surface);border:1px solid var(--line);border-radius:15px;padding:16px}
+  .dbar{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .dbar h2{font-family:'Barlow Semi Condensed';font-weight:800;font-size:19px;color:var(--ok)}
+  .live{font-size:11px;color:var(--ok);font-weight:800;display:flex;align-items:center;gap:6px}.live .d{width:7px;height:7px;border-radius:50%;background:var(--ok)}
+  .dbar .me{display:flex;align-items:center;gap:9px;margin-left:auto}
+  .dbar .av{width:32px;height:32px;border-radius:9px;background:var(--accent);color:var(--ink);display:grid;place-items:center;font-weight:800;font-size:13px}
+  .dbar .nm{font-weight:700;font-size:13px;color:var(--text)}.dbar .rl{font-size:11px;color:var(--accent2);font-weight:700}
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:13px}
+  .kpi{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .kpi .k{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;font-weight:700;margin-bottom:5px}
+  .kpi .v{font-family:var(--fn);font-weight:800;font-size:34px;line-height:.9;color:var(--text);letter-spacing:var(--nls)}
+  .kpi.acc .v{color:var(--queue)}
+  .kpi .u{font-size:11px;color:var(--muted)}
+  .dgrid{display:grid;grid-template-columns:1.4fr 1fr;gap:13px}
+  .dc{background:var(--bg);border:1px solid var(--line);border-radius:13px;padding:14px}
+  .dc h3{font-family:'Barlow Semi Condensed';font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:13px}
+  .dr{margin-bottom:12px}
+  .dr .t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+  .dr .nm{font-family:'Barlow Semi Condensed';font-weight:700;font-size:14px;color:var(--text)}
+  .dr .mt{font-size:11.5px;color:var(--muted)}.dr .mt b{color:var(--queue)}
+  .pb2{height:9px;background:var(--surface2);border-radius:6px;overflow:hidden}.pb2 i{display:block;height:100%;border-radius:6px;background:var(--ok)}
+  .feed{font-size:12px}.feed .f{display:flex;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--text)}
+  .feed .f .ic{width:7px;height:7px;border-radius:50%;margin-top:5px;flex:none}
+  .feed .tt{color:var(--muted);font-size:11px;white-space:nowrap}
+
+  .note{margin-top:22px;background:var(--appsurf);border:1px solid var(--appline);border-left:3px solid var(--accent);border-radius:12px;padding:14px 17px;font-size:13px;color:var(--appmuted);line-height:1.6}
+  .note b{color:var(--apptext)}
+  /* ===== Manager dashboard ===== */
+  .mg-sec{display:flex;align-items:center;gap:10px;margin:20px 0 12px}
+  .mg-sec .lbl{font-family:'Barlow Semi Condensed';font-weight:700;font-size:12.5px;letter-spacing:2px;text-transform:uppercase;color:var(--appmuted)}
+  .mg-sec.live .lbl{color:var(--ok)}
+  .mg-sec .ln{flex:1;height:1px;background:var(--appline)}
+  .mg-sec .tag{font-size:11px;color:var(--appmuted)}
+  .mg-sec .dot{width:8px;height:8px;border-radius:50%;background:var(--ok)}
+  .mg-kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+  .mg-kpi{background:var(--appsurf);border:1px solid var(--appline);border-radius:13px;padding:13px 14px;position:relative}
+  .mg-kpi .k{font-size:10px;color:var(--appmuted);text-transform:uppercase;letter-spacing:.4px;font-weight:700;margin-bottom:5px}
+  .mg-kpi .v{font-family:'Bebas Neue';font-size:38px;line-height:.88;letter-spacing:var(--nls);color:var(--apptext)}
+  .mg-kpi.acc .v{color:var(--queue)}
+  .mg-kpi .u{font-size:11px;color:var(--appmuted)}
+  .mg-kpi .tr{position:absolute;top:12px;right:13px;font-size:11px;font-weight:800}
+  .mg-kpi .tr.up{color:var(--ok)}.mg-kpi .tr.dn{color:var(--bad)}.mg-kpi .tr.flat{color:var(--appmuted)}
+  .mg-grid{display:grid;gap:13px}
+  .mg-wide{grid-template-columns:1.55fr 1fr}.mg-2{grid-template-columns:1fr 1fr}
+  .mg-card{background:var(--appsurf);border:1px solid var(--appline);border-radius:14px;padding:15px}
+  .mg-card h3{font-family:'Barlow Semi Condensed';font-weight:700;font-size:13.5px;letter-spacing:1px;text-transform:uppercase;color:var(--appmuted);margin-bottom:3px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+  .mg-card .cs{font-size:11.5px;color:var(--appmuted);margin-bottom:13px}
+  .mg-legend{display:flex;gap:13px;font-size:11px;color:var(--appmuted);font-weight:600}
+  .mg-legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+  .mg-legend i.ln{height:3px;width:15px}
+  .mg-dk{margin-bottom:12px}.mg-dk:last-child{margin-bottom:0}
+  .mg-dk .t{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+  .mg-dk .nm{font-family:'Barlow Semi Condensed';font-weight:700;font-size:14px;color:var(--apptext)}
+  .mg-dk .mt{font-size:11.5px;color:var(--appmuted)}.mg-dk .mt b{color:var(--queue)}
+  .mg-track{height:10px;background:var(--surface2);border-radius:6px;overflow:hidden}
+  .mg-track i{display:block;height:100%;border-radius:6px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  .mg-feed{font-size:12.5px}.mg-feed .f{display:flex;gap:8px;padding:8px 0;border-bottom:1px solid var(--appline)}
+  .mg-feed .f:last-child{border:none}.mg-feed .ic{width:7px;height:7px;border-radius:50%;margin-top:5px;flex:none}
+  .mg-feed .tt{color:var(--appmuted);font-size:11px;white-space:nowrap}.mg-feed b{color:var(--apptext)}
+  .mg-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+  .mg-tbl th{text-align:right;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--appmuted);font-weight:700;padding:0 0 9px;border-bottom:1px solid var(--appline)}
+  .mg-tbl th:first-child,.mg-tbl td:first-child{text-align:left}
+  .mg-tbl td{padding:9px 0;border-bottom:1px solid var(--appline);font-weight:600;color:var(--apptext)}
+  .mg-tbl tr:last-child td{border:none}
+  .mg-tbl .nm{font-family:'Barlow Semi Condensed';font-weight:700;font-size:13px}
+  .mg-chip{font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px}
+  .mg-chip.ok{background:var(--okbg);color:var(--ok)}
+  .mg-chip.warn{background:rgba(255,176,32,.16);color:var(--warn)}
+  .mg-chip.bad{background:rgba(255,90,82,.16);color:var(--bad)}
+  .mg-ins{margin-top:13px;background:var(--surface2);border:1px solid var(--appline);border-left:3px solid var(--accent);border-radius:11px;padding:12px 15px;font-size:12.5px;color:var(--apptext);line-height:1.6}
+  .mg-ins b{color:var(--accent2)}
+  .mg-card svg{display:block;width:100%;height:auto}
+  @media(max-width:920px){.mg-kpis{grid-template-columns:repeat(3,1fr)}.mg-wide,.mg-2{grid-template-columns:1fr}}
+  @media(max-width:560px){.mg-kpis{grid-template-columns:repeat(2,1fr)}}
+  /* ===== device preview toggle ===== */
+  .vbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 18px;background:var(--surface2);border-bottom:1px solid var(--line)}
+  .vlb{font-size:11.5px;font-weight:800;color:var(--muted)}
+  .vbtn{font-size:12px;font-weight:800;font-family:var(--fb);padding:6px 13px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer}
+  .vbtn.on{background:var(--text);color:#fff;border-color:var(--text)}
+  body.vm-phone .ph,body.vm-phone .tablet{width:372px;border-radius:40px;border-width:9px}
+  body.vm-phone .tbody{grid-template-columns:1fr}
+  body.vm-phone .p3-grid{grid-template-columns:1fr}
+  body.vm-phone .disp-grid{grid-template-columns:1fr}
+  body.vm-phone .disp-kpi{grid-template-columns:repeat(2,1fr)}
+  body.vm-phone .mg-kpis{grid-template-columns:repeat(2,1fr)}
+  body.vm-phone .mg-wide,body.vm-phone .mg-2{grid-template-columns:1fr}
+  body.vm-tablet .tablet{width:680px;border-radius:22px;border-width:9px}
+  body.vm-tablet .ph{width:430px;border-radius:44px}
+  body.vm-display .ph{width:440px;border-radius:46px}
+  body.vm-tablet .tbody{grid-template-columns:1fr 1.12fr}
+  body.vm-tablet .p3-grid{grid-template-columns:repeat(2,1fr)}
+  body.vm-tablet .disp-grid{grid-template-columns:repeat(2,1fr)}
+  body.vm-tablet .disp-kpi{grid-template-columns:repeat(4,1fr)}
+  body.vm-tablet .mg-kpis{grid-template-columns:repeat(3,1fr)}
+  body.vm-tablet .mg-wide{grid-template-columns:1.4fr 1fr}body.vm-tablet .mg-2{grid-template-columns:1fr 1fr}
+  body.vm-display .tablet{width:100%;max-width:1150px;border-radius:16px;border-width:10px}
+  body.vm-display .tbody{grid-template-columns:1fr 1.12fr}
+  body.vm-display .p3-grid{grid-template-columns:repeat(3,1fr)}
+  body.vm-display .disp-grid{grid-template-columns:repeat(3,1fr)}
+  body.vm-display .disp-kpi{grid-template-columns:repeat(4,1fr)}
+  body.vm-display .mg-kpis{grid-template-columns:repeat(6,1fr)}
+  body.vm-display .mg-wide{grid-template-columns:1.4fr 1fr}body.vm-display .mg-2{grid-template-columns:1fr 1fr}
+  /* ===== 2-page mobile flow ===== */
+  .pg{display:flex;flex-direction:column;gap:11px}
+  body.vm-phone .paged.page1 .pg-b{display:none}
+  body.vm-phone .paged.page2 .pg-a{display:none}
+  body:not(.vm-phone) .mobile-only{display:none !important}
+  /* มือถือจริง: frame สูงคงที่ + เลื่อนเนื้อหาภายใน (header นิ่ง) */
+  /* มาตรฐานมือถือเดียว: ~6.9" Samsung S25 Ultra · จอ 354×780 (20:9) · คงที่ทุกหน้า */
+  body.vm-phone .scr,body.vm-phone .tsc{height:780px;min-height:780px;max-height:780px;border-radius:31px}
+  body.vm-phone .bd,body.vm-phone .p-body,body.vm-phone .tbody,body.vm-phone .p3-grid{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+  body.vm-phone .bd>*{flex-shrink:0}
+  body.vm-phone .paged{overflow-y:auto;min-height:0}
+  body.vm-phone .bd::-webkit-scrollbar,body.vm-phone .p-body::-webkit-scrollbar,body.vm-phone .tbody::-webkit-scrollbar,body.vm-phone .p3-grid::-webkit-scrollbar,body.vm-phone .paged::-webkit-scrollbar{width:5px}
+  body.vm-phone .bd::-webkit-scrollbar-thumb,body.vm-phone .p-body::-webkit-scrollbar-thumb,body.vm-phone .tbody::-webkit-scrollbar-thumb,body.vm-phone .p3-grid::-webkit-scrollbar-thumb,body.vm-phone .paged::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:3px}
+  .pgback{align-self:flex-start;background:var(--surface2);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:7px 13px;font-weight:800;font-size:12.5px;font-family:var(--fb);cursor:pointer}
+  .pgnext{background:var(--info);color:#fff;border:none;border-radius:10px;padding:12px;font-weight:800;font-size:14px;font-family:var(--fb);cursor:pointer;margin-top:6px}
+  .cfsum{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:12px;margin:12px 0}
+  .cfsum .row{display:flex;justify-content:space-between;font-size:12.5px;padding:4px 0;border-bottom:1px dashed var(--line);gap:10px}
+  .cfsum .row:last-child{border:none}.cfsum .row b{color:var(--text);font-weight:700;text-align:right}.cfsum .row span{color:var(--muted);flex:none}
+  @media(max-width:920px){.kpis{grid-template-columns:repeat(3,1fr)}.dgrid{grid-template-columns:1fr}}
+
+  /* points 1-3 */
+  .p-body{padding:16px;flex:1;display:flex;flex-direction:column;gap:11px}
+  .scanbox{border:2px dashed var(--info);background:rgba(74,163,255,.07);border-radius:14px;padding:20px;text-align:center}
+  .scanbox .ico{font-size:40px}.scanbox .t{font-weight:800;font-size:14px;color:var(--text);margin-top:6px}.scanbox .s{font-size:12px;color:var(--muted);margin-top:3px}
+  .rowf{display:flex;gap:10px;flex-wrap:wrap}.rowf .fld{flex:1;min-width:130px;margin:0}.rowf .lb{min-height:30px}
+  .ffp-tog{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff4f3;border:1px solid #ffd1cd;border-radius:11px;padding:11px 13px;cursor:pointer;user-select:none}
+  .ffp-tog.on{background:#fff0ee;border-color:var(--accent2)}
+  .ffp-tog .lt{font-weight:800;font-size:13px;color:var(--accent2)}.ffp-tog .ls{font-size:11px;color:var(--muted);margin-top:1px}
+  .sw{width:42px;height:24px;border-radius:14px;background:var(--line);position:relative;flex:none;transition:.15s}
+  .sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:.15s}
+  .ffp-tog.on .sw{background:var(--accent2)}.ffp-tog.on .sw::after{left:21px}
+  .chip.lock{background:var(--okbg);color:var(--ok);border-color:var(--ok);cursor:default}
+  .okcard{background:var(--okbg);border:1px solid var(--ok);border-radius:13px;padding:15px;text-align:center}
+  .okcard .ico{font-family:var(--fn);font-size:46px;color:var(--ok);line-height:1}
+  .okcard .t{font-weight:800;font-size:15px;color:var(--text);margin-top:4px}.okcard .s{font-size:12.5px;color:var(--muted);margin-top:3px}
+  .matched{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:13px}
+  .matched .hl{font-size:10.5px;letter-spacing:1px;text-transform:uppercase;color:var(--info);font-weight:800;margin-bottom:8px}
+  .matched .row{display:flex;justify-content:space-between;font-size:13px;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .matched .row:last-child{border:none}.matched .row b{color:var(--text);font-weight:700}.matched .row span{color:var(--muted)}
+  .qissue{background:#fff7e6;border:1px solid #ffe0a3;border-radius:11px;padding:11px 13px;font-size:12.5px;color:#8a5a00}.qissue b{color:var(--accent2)}
+  .qbig{text-align:center;padding:6px 0}.qbig .l{font-size:11px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;font-weight:700}
+  .qbig .n{font-family:var(--fn);font-size:64px;line-height:.9;color:var(--queue);letter-spacing:var(--nls);display:block;margin:2px 0}
+
+  /* point 3 grid */
+  .p3-grid{padding:14px;display:grid;grid-template-columns:1fr;gap:11px;flex:1;align-content:start}
+  .p3-col{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px;display:flex;flex-direction:column}
+  .p3-col h4{font-family:'Barlow Semi Condensed';font-weight:700;font-size:13px;letter-spacing:.6px;color:var(--text);display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+  .p3-col h4 .ct{font-family:var(--fn);font-size:17px;color:var(--accent2)}
+  .qt{display:flex;align-items:center;gap:7px;background:var(--surface2);border:1px solid var(--line);border-radius:9px;padding:7px 8px;margin-bottom:6px;cursor:pointer;transition:.12s}
+  .qt:hover{border-color:var(--accent2);background:#fff}
+  .qt .no{font-family:var(--fn);font-size:16px;color:var(--accent2);min-width:46px;letter-spacing:var(--nls)}
+  .qt .pl{flex:1;font-size:12px;font-weight:700;color:var(--text)}
+  .qt .w{font-size:10.5px;color:var(--muted)}
+  .qt.prio{border-color:#ff5a5288;background:#ff5a5212}
+  .qt.alert{border-color:var(--bad);background:#fff0ef;animation:bl 1.1s infinite}
+  .qt.entered{border-color:var(--ok);background:var(--okbg);animation:none}
+  .qt.called{border-color:var(--warn);background:#fff7e6;animation:none}
+  .qt .flag.warn{background:var(--warn);color:#3a2600}
+  .p3-filter{display:flex;gap:6px;padding:10px 14px 0;overflow-x:auto;flex:none}
+  .p3-filter::-webkit-scrollbar{height:0}
+  .p3f{flex:none;background:var(--surface2);border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 11px;font-size:11.5px;font-weight:800;font-family:var(--fb);cursor:pointer;white-space:nowrap}
+  .p3f b{color:var(--accent2);font-family:var(--fn);font-size:14px;margin-left:3px}
+  .p3f.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}.p3f.on b{color:#fff}
+  .p3-tabs{display:flex;gap:8px;padding:12px 14px 0;flex:none}
+  .p3t{flex:1;background:var(--surface2);border:1px solid var(--line);color:var(--muted);border-radius:9px;padding:9px;font-size:12.5px;font-weight:800;font-family:var(--fb);cursor:pointer;text-align:center}
+  .p3t b{font-family:var(--fn);font-size:15px;margin-left:4px}
+  .p3t.on{background:var(--text);color:#fff;border-color:var(--text)}
+  .qt.longt{border-color:var(--bad);background:#fff0ef}
+  .qt .flag.long{background:var(--bad);color:#fff}
+  /* ===== Manager mobile ===== */
+  .mg-peak-hint{display:none}
+  .mg-datein{font-family:var(--fb);font-size:12px;font-weight:700;padding:7px 10px;border:1px solid var(--appline);border-radius:9px;background:var(--appsurf);color:var(--apptext);cursor:pointer}
+  .dbar .mg-datein:first-of-type{margin-left:auto}
+  body.vm-phone #mg-frame{width:372px;margin:14px auto 0;background:#04060a;border:9px solid #04060a;border-radius:40px;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.5);height:780px;display:flex;flex-direction:column}
+  body.vm-phone #mg-frame .mg-subtab{flex:none;margin:0;border-radius:0;background:var(--surface);padding:10px;border-bottom:1px solid var(--line)}
+  body.vm-phone #mg-dash,body.vm-phone #mg-display{overflow-y:auto;min-height:0;flex:1;padding:13px}
+  body.vm-phone #mg-frame::-webkit-scrollbar,body.vm-phone #mg-dash::-webkit-scrollbar,body.vm-phone #mg-display::-webkit-scrollbar{width:5px}
+  body.vm-phone #mg-frame ::-webkit-scrollbar-thumb{background:rgba(0,0,0,.18);border-radius:3px}
+  body.vm-phone .dbar{flex-wrap:wrap;gap:8px}
+  body.vm-phone .dbar .mg-datein:first-of-type{margin-left:0}
+  body.vm-phone .dbar h2{width:100%}
+  body.vm-phone .dbar .me{display:none}
+  body.vm-phone #mg-peak{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  body.vm-phone #mg-peak svg{min-width:580px}
+  body.vm-phone #mg-cmp svg{min-width:0;width:100%}
+  body.vm-phone #mg-dash{overflow-x:hidden}
+  body.vm-phone .mg-tbl tr,body.vm-phone .mg-tbl td{box-sizing:border-box;max-width:100%}
+  body.vm-phone .mg-tbl thead{display:none}
+  body.vm-phone .mg-tbl,body.vm-phone .mg-tbl tbody,body.vm-phone .mg-tbl tr,body.vm-phone .mg-tbl td{display:block}
+  body.vm-phone .mg-tbl tr{border:1px solid var(--appline);border-radius:11px;padding:9px 13px;margin-bottom:9px}
+  body.vm-phone .mg-tbl td{display:flex;justify-content:space-between;align-items:center;border:none!important;padding:5px 0;text-align:right}
+  body.vm-phone .mg-tbl td::before{content:attr(data-label);font-weight:700;color:var(--appmuted);font-size:10.5px;text-transform:uppercase;letter-spacing:.3px}
+  body.vm-phone .mg-tbl td:first-child{border-bottom:1px dashed var(--appline)!important;padding-bottom:7px;margin-bottom:3px;justify-content:flex-start}
+  body.vm-phone .mg-tbl td:first-child::before{display:none}
+  body.vm-phone .mg-peak-hint{display:block;font-size:11px;color:var(--appmuted);margin-bottom:6px}
+  .p3-tabs{display:flex;gap:8px;padding:11px 14px 0;flex:none}
+  .p3t{flex:1;background:var(--surface2);border:1px solid var(--line);color:var(--muted);border-radius:10px;padding:9px;font-size:12.5px;font-weight:800;font-family:var(--fb);cursor:pointer;text-align:center}
+  .p3t b{font-family:var(--fn);font-size:15px;margin-left:4px}
+  .p3t.on{background:var(--text);color:#fff;border-color:var(--text)}
+  .p3t.on.done{background:var(--ok);border-color:var(--ok)}
+  .qt.longt{border-color:var(--warn);background:#fff7e6}
+  .qt .flag.long{background:var(--warn);color:#3a2600}
+  .qt.called{border-color:var(--warn);background:#fff7e6;animation:none}
+  @keyframes bl{50%{background:#ffdedb}}
+  .qt .flag{font-size:10px;font-weight:800;color:#fff;background:var(--bad);border-radius:5px;padding:2px 6px}
+  .p3-empty{color:var(--muted);font-size:11.5px;padding:6px 2px}
+  /* call modal */
+  .callmodal{position:fixed;inset:0;background:rgba(10,15,25,.45);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+  .callmodal.on{display:flex;animation:fd .2s ease}
+  .cm-card{background:#fff;border-radius:18px;padding:22px;width:340px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .cm-tk{font-family:var(--fn);font-size:40px;color:var(--queue);line-height:1;letter-spacing:var(--nls)}
+  .cm-card .row{display:flex;justify-content:space-between;font-size:13.5px;padding:7px 0;border-bottom:1px dashed var(--line)}
+  .cm-card .row b{color:var(--text);font-weight:700}.cm-card .row span{color:var(--muted)}
+  .cm-warn{background:#fff0ef;border:1px solid #ffc9c5;border-radius:10px;padding:9px 12px;font-size:12px;color:var(--accent2);font-weight:700;margin:12px 0}
+  .cm-act{display:flex;gap:9px;margin-top:14px}
+  .cm-call{flex:1;background:var(--ok);color:#04210b;border:none;border-radius:11px;padding:13px;font-weight:800;font-size:14px;cursor:pointer}
+  .cm-x{background:var(--surface2);border:1px solid var(--line);color:var(--text);border-radius:11px;padding:13px 16px;font-weight:700;cursor:pointer}
+  @media(min-width:900px){.tablet{width:680px;border-radius:22px;border-width:9px}.tbody{grid-template-columns:1fr 1.12fr}.p3-grid{grid-template-columns:repeat(3,1fr)}}
+  .inp2{width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:11px;font-size:13.5px;font-weight:700;color:var(--text);font-family:var(--fb)}
+  select.inp2{cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2 4l4 4 4-4' stroke='%236b7686' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center}
+  .photo{display:block;border:2px dashed var(--line);border-radius:12px;padding:16px;text-align:center;cursor:pointer;background:var(--surface2)}
+  .photo.has{border-color:var(--ok);background:var(--okbg);padding:5px}
+  .photo img{width:100%;max-height:140px;object-fit:cover;display:block;border-radius:9px}
+  .photo .ph-ico{font-size:30px}.photo .ph-t{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:4px}
+  .photo.has .ph-t{color:var(--ok);margin-top:4px}
+  .scan2{display:flex;flex-direction:column;gap:8px}
+  .scanrow{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+  .scanrow.ok{background:var(--okbg);border-color:var(--ok)}
+  .scanrow.dim{opacity:.45}
+  .scanrow .si{width:24px;height:24px;border-radius:50%;background:var(--info);color:#fff;font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+  .scanrow.ok .si{background:var(--ok)}
+  .scanrow .sx{flex:1;min-width:0}
+  .scanrow .st2{font-weight:800;font-size:12.5px;color:var(--text)}
+  .scanrow .ss2{font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scanrow .sb{background:var(--info);color:#fff;border:none;border-radius:9px;padding:8px 12px;font-weight:800;font-size:12px;cursor:pointer;flex:none;font-family:var(--fb)}
+  .mg-subtab{display:flex;gap:8px;margin-bottom:14px}
+  .mst{background:var(--surface2);border:1px solid var(--appline);color:var(--appmuted);border-radius:10px;padding:9px 16px;font-weight:800;font-size:13px;cursor:pointer;font-family:var(--fb)}
+  .mst.on{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+  #mg-display{background:#0c1424;border:1px solid #1c2942;border-radius:16px;padding:18px;color:#e8eef7}
+  .disp-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+  .disp-ttl{font-family:'Barlow Semi Condensed','Barlow';font-weight:700;font-size:22px;letter-spacing:.5px;display:flex;align-items:center;gap:11px;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+  .dtl-acc{color:#ffd23f}
+  .disp-live{width:13px;height:13px;border-radius:50%;background:#22e06a;animation:dpulse 1.4s infinite}
+  @keyframes dpulse{0%{box-shadow:0 0 0 0 rgba(34,224,106,.7)}70%{box-shadow:0 0 0 12px rgba(34,224,106,0)}100%{box-shadow:0 0 0 0 rgba(34,224,106,0)}}
+  .disp-clk{font-family:'Bebas Neue';font-size:30px;letter-spacing:2px;color:#22e06a}
+  .disp-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-bottom:16px}
+  .dk{background:#111e33;border:1px solid #1c2942;border-radius:12px;padding:13px 15px}
+  .dk .v{font-family:'Bebas Neue';font-size:34px;line-height:1;color:#fff}
+  .dk .v.g{color:#22e06a}
+  .dk .l{font-size:11px;color:#a9bcdd;margin-top:4px;font-weight:700}
+  .disp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .dcol{background:#111e33;border:1px solid #1c2942;border-radius:13px;padding:13px;display:flex;flex-direction:column}
+  .dcol-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .dcol-h .nm{font-family:'Barlow Semi Condensed';font-weight:700;font-size:16px;letter-spacing:.5px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+  .dcol-h .cnt{font-family:'Bebas Neue';font-size:20px;color:#5aa9ff}
+  .dcur{background:#0c2818;border:1px solid #1c4a2e;border-radius:10px;padding:10px;margin-bottom:9px}
+  .dcur.empty{background:#16213a;border-color:#26365a;text-align:center;color:#6a7da3;font-size:12px;padding:14px}
+  .dcur .row1{display:flex;align-items:center;justify-content:space-between}
+  .dcur .tk{font-family:'Bebas Neue';font-size:26px;color:#22e06a;letter-spacing:1px}
+  .dcur .bay{font-size:11px;color:#9fb3d6;font-weight:700;background:#13351f;border-radius:6px;padding:3px 8px}
+  .dcur .meta{display:flex;justify-content:space-between;margin-top:7px;font-size:11px;color:#9fb3d6}
+  .dcur .meta b{color:#fff}
+  .dwait{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:#16213a;margin-bottom:5px;font-size:12px}
+  .dwait .tk{font-family:'Bebas Neue';font-size:16px;color:#9fb3d6;min-width:48px;letter-spacing:1px}
+  .dwait .w{color:#7d8db0;font-size:11px;margin-left:auto}
+  .dwait.ffp{background:#3a1530;border:1px solid #6a2350}.dwait.ffp .tk{color:#ff7ac4}
+  .dwait.jump{background:#3a1212;border:1px solid #7a2020}.dwait.jump .tk{color:#ff6b6b}
+  .dwait.alert{background:#3a2912;border:1px solid #7a5520}
+  .dflag{font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:5px;color:#fff}
+  .dflag.f{background:#d6248f}.dflag.j{background:#e23636}.dflag.a{background:#e2920f}
+  .dcol-f{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid #1c2942}
+  .dcol-f .pph{font-family:'Bebas Neue';font-size:22px;color:#22e06a;line-height:1}
+  .dcol-f .pl{font-size:10px;color:#a9bcdd;font-weight:700}
+  .djump{background:#e23636;color:#fff;border:none;border-radius:8px;padding:7px 11px;font-weight:800;font-size:11.5px;cursor:pointer;font-family:var(--fb)}
+  @media(max-width:920px){.disp-grid{grid-template-columns:1fr 1fr}.disp-kpi{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:600px){.disp-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body class="vm-phone">
+
+<div class="top">
+  <div class="brand"><span class="bar"></span><b>DHL HUB QUEUE</b><small>· Light Clean</small></div>
+  <button class="rt on" data-r="courier"><span class="dc" style="background:var(--accent)"></span>📱 Courier</button>
+  <button class="rt" data-r="p1"><span class="dc" style="background:var(--info)"></span>① Check-in</button>
+  <button class="rt" data-r="p2"><span class="dc" style="background:var(--warn)"></span>② Gate</button>
+  <button class="rt" data-r="p3"><span class="dc" style="background:var(--accent2)"></span>③ จัดคิว</button>
+  <button class="rt" data-r="deck"><span class="dc" style="background:var(--ok)"></span>🚚 Deck</button>
+  <button class="rt" data-r="manager"><span class="dc" style="background:var(--accent2)"></span>📊 Manager</button>
+  <span class="clk" id="clk">--:--:--</span>
+</div>
+
+<div class="vbar">
+  <span class="vlb">มุมมองอุปกรณ์:</span>
+  <button class="vbtn on" data-vm="phone" onclick="setView('phone')">📱 มือถือ</button>
+  <button class="vbtn" data-vm="tablet" onclick="setView('tablet')">📲 แท็บเล็ต</button>
+  <button class="vbtn" data-vm="display" onclick="setView('display')">🖥️ จอ Display</button>
+  <span class="vlb" style="margin-left:auto">เฟสจริงเริ่มที่มือถือ · ขยายเป็นแท็บเล็ต/จอใหญ่ภายหลัง</span>
+</div>
+
+<div class="wrap">
+
+  <!-- COURIER -->
+  <section class="view on" id="v-courier">
+    <div class="rhead">
+      <div class="ic">🚚</div>
+      <div><h1>Courier — คนขับ</h1>
+        <div class="who">100-300 คน · มือถือส่วนตัว · แสดง QR ประจำตัว + ดูคิวตัวเอง (อ่านอย่างเดียว)</div>
+        <div class="hint">👆 <b>กดจำลองได้จริง</b> — แสดง QR → จุด 1 ลงทะเบียน → จุด 2 ออกคิว → รอคิว → ถูกเรียก</div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="ph"><div class="scr">
+        <div class="sb"><span id="c-time">9:41</span><span id="c-loc">HUB</span></div>
+        <div id="c-screen" style="flex:1;display:flex;flex-direction:column"></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- POINT 1 · CHECK-IN -->
+  <section class="view" id="v-p1">
+    <div class="rhead">
+      <div class="ic">①</div>
+      <div><h1>Staff · จุดที่ 1 — Check-in</h1>
+        <div class="who">Staff จุด 1 · แท็บเล็ต · สแกน QR คนขับ → ลงทะเบียนใบงาน (ยังไม่กินคิว Deck)</div>
+        <div class="hint">👆 เลือกประเภทพัสดุได้จริง · ติ๊ก <b>FFP</b> ระบบจะติ๊ก Normal ให้อัตโนมัติ</div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="tablet"><div class="tsc">
+        <div class="tbar"><div class="me"><div class="av" style="background:var(--info);color:#fff">P1</div><div><div class="nm">Staff จุด 1</div><div class="rl" style="color:var(--info)">● Check-in · หน้า HUB</div></div></div>
+          <span class="lk">📷 สแกน QR เพื่อเริ่ม</span></div>
+        <div class="p-body" id="p1-body"></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- POINT 2 · GATE -->
+  <section class="view" id="v-p2">
+    <div class="rhead">
+      <div class="ic">②</div>
+      <div><h1>Staff · จุดที่ 2 — Gate</h1>
+        <div class="who">Staff จุด 2 · แท็บเล็ต · สแกน QR เดิมซ้ำ → จับคู่ใบงานอัตโนมัติ → ออกเลขคิว Deck</div>
+        <div class="hint">🔒 <b>คิวเริ่มนับที่นี่</b> · เลขคิวผูก timestamp server กันโกง · บังคับเส้นทางผ่านจุด 2</div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="tablet"><div class="tsc">
+        <div class="tbar"><div class="me"><div class="av" style="background:var(--warn);color:#3a2600">P2</div><div><div class="nm">Staff จุด 2</div><div class="rl" style="color:var(--warn)">● Gate · ทางเข้าลานจอด</div></div></div>
+          <span class="lk">📷 สแกนยืนยันหน้างาน</span></div>
+        <div class="p-body" id="p2-body"></div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- POINT 3 · QUEUE CONTROL -->
+  <section class="view" id="v-p3">
+    <div class="rhead">
+      <div class="ic">③</div>
+      <div><h1>Staff · จุดที่ 3 — จัดคิว</h1>
+        <div class="who">Staff จุด 3 · แท็บเล็ต/มือถือ · เห็นคิวทุก Deck (แทนจอ Display ใหญ่ที่ลาน)</div>
+        <div class="hint">👆 <b>กดเลขคิว</b> → ดูข้อมูลคนขับ + <b>📞 โทรหา</b> · รถ <b>เรียกแล้วไม่เข้า</b> มีป้ายเตือน + นับเวลา</div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="tablet"><div class="tsc">
+        <div class="tbar"><div class="me"><div class="av" style="background:var(--accent2);color:#fff">P3</div><div><div class="nm">Staff จุด 3</div><div class="rl" style="color:var(--accent2)">● จัดคิว · เห็นทุก Deck</div></div></div>
+          <span class="lk">🟢 LIVE · ทุก Deck</span></div>
+        <div class="p3-tabs" id="p3-tabs"></div>
+        <div class="p3-tabs" id="p3-tabs"></div>
+        <div class="p3-filter" id="p3-filter"></div>
+        <div class="p3-grid" id="p3-grid"></div>
+      </div></div>
+    </div>
+    <div class="callmodal" id="p3-modal"><div class="cm-card" id="p3-card"></div></div>
+  </section>
+
+  <!-- DECK STAFF -->
+  <section class="view" id="v-deck">
+    <div class="rhead">
+      <div class="ic">🚚</div>
+      <div><h1>Staff · Deck — ลงของ</h1>
+        <div class="who">10-20 คน · แท็บเล็ตประจำจุด · เห็นเฉพาะ Deck ที่รับผิดชอบ</div>
+        <div class="hint">👆 กด <b>เรียกคิว</b> / <b>เสร็จ</b> ได้จริง · <b>FFP ของสด ⚡</b> ขึ้นก่อนในคิว Normal · ตอนนี้จำลอง Deck Normal</div>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="tablet"><div class="tsc">
+        <div class="tbar">
+          <div class="me"><div class="av">สช</div><div><div class="nm">สมชาย พ.</div><div class="rl">● Staff · Deck: Normal</div></div></div>
+          <span class="lk">🔒 เห็นเฉพาะ Normal</span>
+        </div>
+        <div class="tbody paged page1" id="s-tbody">
+          <div class="tc pg-a"><h3>คิวรอ — Normal <span class="num" id="s-qc" style="color:var(--accent2)">0</span></h3>
+            <button class="cbtn" id="s-call" onclick="sCall()">เรียกคิวถัดไป</button>
+            <div id="s-queue"></div>
+            <button class="pgnext mobile-only" style="width:100%;margin-top:10px" onclick="sSetPage(2)">ดูช่องลงของ →</button></div>
+          <div class="tc pg-b"><button class="pgback mobile-only" style="margin-bottom:10px" onclick="sSetPage(1)">← กลับไปคิว</button>
+            <h3>ช่องลงของ — Normal <span class="num" id="s-bc" style="color:var(--ok)">0/13</span></h3>
+            <div id="s-bays"></div></div>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- MANAGER -->
+  <section class="view" id="v-manager">
+    <div class="rhead">
+      <div class="ic">📊</div>
+      <div><h1>Staff · Manager — ผู้บริหาร</h1>
+        <div class="who">ผู้จัดการ HUB / SMT · Desktop หรือจอใหญ่ · เห็นภาพรวมทั้ง HUB</div></div>
+    </div>
+    <div id="mg-frame">
+    <div class="mg-subtab">
+      <button class="mst on" id="mst-dash" onclick="mgSub('dash')">📊 Dashboard</button>
+      <button class="mst" id="mst-disp" onclick="mgSub('disp')">🖥️ Display จอใหญ่</button>
+    </div>
+    <div id="mg-dash">
+    <div class="dbar"><h2>ภาพรวม HUB</h2><span class="live"><span class="d"></span>LIVE</span>
+      <input type="date" id="mg-date" value="2026-06-04" class="mg-datein">
+      <select id="mg-range" class="mg-datein"><option>ทั้งวัน</option><option>06:00–12:00</option><option>12:00–18:00</option><option>18:00–24:00</option></select>
+      <button onclick="mgExport()" style="background:var(--ok);color:#04210b;border:none;border-radius:10px;padding:9px 14px;font-weight:800;font-size:13px;cursor:pointer;font-family:var(--fb)">📥 ส่งออก Excel (ทุกช่วงเวลา)</button>
+      <div class="me" style="margin-left:13px"><div class="av">วน</div><div><div class="nm">วินนี่</div><div class="rl">● Manager · ทุก Deck</div></div></div></div>
+
+    <div class="mg-kpis" id="mg-kpis"></div>
+
+    <div class="mg-sec live"><span class="dot"></span><span class="lbl">Live — สถานะตอนนี้</span><span class="ln"></span><span class="tag">รีเฟรชอัตโนมัติ</span></div>
+    <div class="mg-grid mg-wide">
+      <div class="mg-card"><h3>การใช้งานช่องลงของ · รายจุด</h3><div class="cs">% ช่องที่ใช้งาน + คิวที่รออยู่ ณ ตอนนี้</div><div id="mg-livedeck"></div></div>
+      <div class="mg-card"><h3>กิจกรรมล่าสุด</h3><div class="cs">ทุก Deck · เรียลไทม์</div><div class="mg-feed" id="mg-feed"></div></div>
+    </div>
+
+    <div class="mg-sec"><span class="lbl">Analytics — สรุปวันนี้</span><span class="ln"></span><span class="tag" id="mg-upd">อัปเดต --:--</span></div>
+    <div class="mg-card" style="margin-bottom:13px">
+      <h3>⏱️ เวลาเฉลี่ยแต่ละช่วง · คอขวดอยู่ตรงไหน
+        <span class="mg-legend"><span><i class="ln" style="background:var(--text)"></i>เป้าหมาย</span></span></h3>
+      <div class="cs">เส้นประ = เป้าหมาย · แท่งเลยเส้น (⚠ แดง) = คอขวด — สื่อพื้นที่ HUB คับแคบ หรือ discipline ทีมช้า</div>
+      <div id="mg-seg"></div>
+    </div>
+    <div class="mg-card" style="margin-bottom:13px">
+      <h3>Peak Hour · รถเข้า vs เวลารอเฉลี่ย
+        <span class="mg-legend"><span><i style="background:var(--queue)"></i>รถเข้า (คัน)</span><span><i class="ln" style="background:var(--warn)"></i>เวลารอเฉลี่ย (นาที)</span></span></h3>
+      <div class="cs">ชั่วโมงไหนรถแน่นและเวลารอพุ่งตาม → ใช้วางกำลังคน/เปิดช่องเสริม</div>
+      <span class="mg-peak-hint">← เลื่อนแนวนอนเพื่อดูทุกชั่วโมง →</span>
+      <div id="mg-peak"></div>
+    </div>
+    <div class="mg-grid mg-2">
+      <div class="mg-card"><h3>เทียบรายจุด · เวลารอเฉลี่ย</h3><div class="cs">แท่งยาว = คอขวด ควรเพิ่มช่อง/กำลังคน</div><div id="mg-cmp"></div></div>
+      <div class="mg-card"><h3>สรุปผลรายจุด · วันนี้</h3><div class="cs">ปริมาณงาน เวลารอ และเวลาลงของเฉลี่ย</div>
+        <table class="mg-tbl" id="mg-tbl"><thead><tr><th>Deck</th><th>เข้า</th><th>เฉลี่ยรอ</th><th>เฉลี่ยลงของ</th><th>สถานะ</th></tr></thead><tbody></tbody></table></div>
+    </div>
+    <div class="mg-ins" id="mg-ins"></div>
+    <div style="margin-top:10px;font-size:12px;color:var(--appmuted);background:var(--appsurf);border:1px solid var(--appline);border-radius:11px;padding:11px 14px;line-height:1.6">
+      📥 <b style="color:var(--apptext)">ไฟล์ Excel ที่ส่งออก</b> — 1 แถว = 1 คิว เก็บครบทุกช่วงเวลาตั้งแต่ต้นจนจบ: <b>เข้าคิว (จุด 2) → เรียก → เริ่มลงของ → เสร็จ</b> พร้อมเวลารอ/เวลาลงของ + Vendor/ประเภทรถ/FFP → วิเคราะห์ย้อนหลังได้ทุกมิติ</div>
+    </div>
+    <div id="mg-display" style="display:none">
+      <div class="disp-top">
+        <div class="disp-ttl"><span class="disp-live"></span>HUB <span class="dtl-acc">— Unloading Board</span></div>
+        <div class="disp-clk" id="disp-clk">--:--:--</div>
+      </div>
+      <div class="disp-kpi" id="disp-kpi"></div>
+      <div class="disp-grid" id="disp-grid"></div>
+    </div>
+    </div><!--/mg-frame-->
+    <div class="callmodal" id="disp-modal"><div class="cm-card" id="disp-card"></div></div>
+  </section>
+
+  <div class="note"><b>ธีมนี้: Light Clean.</b> พื้นขาวสะอาด ทางการ เลขคิวแดง DHL ตัดขาวเด่น อ่านง่ายกลางวัน — ชอบ/ไม่ชอบตรงไหนบอกได้ และเริ่มแจ้งเพิ่มข้อมูลในแต่ละหน้าได้เลย</div>
+
+</div>
+
+<script>
+/* ===== COURIER interactive flow (QR) ===== */
+const DN={normal:'Normal',oversize:'Oversize',b2b:'B2B',ktb:'KTB',return:'Return'};
+const DP={normal:'N',oversize:'O',b2b:'B',ktb:'K',return:'R'};
+const BAYS={normal:'Bay 12',oversize:'Bay 4',b2b:'B2B',ktb:'KTB',return:'Bay 20'};
+let cJob=['normal','oversize','return'], cIdx=0, cTickets=[], cFFP=false;
+let cTruckType='Depot', cPhone='08X-XXX-4471', cPhoto1=null, cPhoto2=null;
+let cName='สมศักดิ์ ก.', cPlate='6พล 4471';
+let cParcelQty='', cImportant='', cDepotCode='HKW-HUB-U!&U2-F-20260604-0246', p1Step=0, p1Page=1, p2Page=1, p2Scanned=false, sPage=1;
+function isMobile(){ return document.body.classList.contains('vm-phone'); }
+let cfYes=null;
+function showConfirm(title,sub,sumHtml,yesLabel,onYes){
+  cfYes=onYes;
+  document.getElementById('cf-card').innerHTML=`
+    <div style="font-weight:800;font-size:16px">${title}</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:3px">${sub}</div>
+    ${sumHtml?'<div class="cfsum">'+sumHtml+'</div>':''}
+    <div class="cm-warn" style="background:#fff0ef;border-color:#ffc9c5;color:var(--bad)">⚠️ กดยืนยันแล้ว <b>แก้ไม่ได้</b> — ตรวจสอบให้ถูกต้องก่อน</div>
+    <div class="cm-act"><button class="cm-call" style="background:var(--ok);color:#04210b" onclick="cfDo()">${yesLabel}</button><button class="cm-x" onclick="cfClose()">← กลับไปแก้</button></div>`;
+  document.getElementById('cf-modal').classList.add('on');
+}
+function cfDo(){ cfClose(); if(cfYes){const f=cfYes;cfYes=null;f();} }
+function cfClose(){ document.getElementById('cf-modal').classList.remove('on'); }
+function showToast(msg,type){ type=type||'ok'; const view=document.querySelector('.view.on'); let host=view? view.querySelector('.scr,.tsc,#mg-frame') : null; if(!host) host=document.body; if(host!==document.body && getComputedStyle(host).position==='static') host.style.position='relative'; let w=host.querySelector('.toast-wrap'); if(!w){ w=document.createElement('div'); w.className='toast-wrap'; host.appendChild(w); } const t=document.createElement('div'); t.className='toast '+type; t.innerHTML=msg; w.appendChild(t); setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(),300); },2600); }
+const sAuth={p1:false,p2:false,p3:false,deck:false,manager:false};
+const sRoleLabel={p1:'จุดที่ 1 — Check-in',p2:'จุดที่ 2 — Gate',p3:'จุดที่ 3 — จัดคิว',deck:'Deck — ลงของ',manager:'Manager — ผู้บริหาร'};
+const sRoleColor={p1:'#3b9eff',p2:'#a855f7',p3:'#f59e0b',deck:'#22c55e',manager:'#ef4444'};
+function sLoginCard(r){
+  const ac=sRoleColor[r];
+  return `<div class="slogin" id="slg-${r}"><div class="slg-box">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+      <div style="background:var(--accent);padding:8px 18px;border-radius:8px;box-shadow:0 3px 12px rgba(255,204,0,.45)"><span style="font-family:var(--fn);font-size:32px;font-weight:700;color:var(--accent2);letter-spacing:2px">DHL</span></div>
+      <div style="font-size:11px;font-weight:800;color:rgba(255,255,255,.6);letter-spacing:3px">eCOMMERCE SOLUTION</div>
+    </div>
+    <svg width="86" height="86" viewBox="0 0 64 64" style="margin-top:4px"><polygon points="32,6 56,19 32,32 8,19" fill="var(--accent)"/><polygon points="8,19 32,32 32,58 8,45" fill="#34456b"/><polygon points="56,19 32,32 32,58 56,45" fill="var(--accent2)"/></svg>
+    <div style="font-family:var(--fn);font-size:50px;font-weight:700;color:#fff;letter-spacing:3px;line-height:.95;margin-top:8px">HUB</div>
+    <div style="background:var(--accent2);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:1.5px;padding:3px 13px;border-radius:20px">QUEUE SYSTEM</div>
+    <div style="font-size:12.5px;color:rgba(255,255,255,.6);font-weight:600">ระบบจัดคิวนำของลงที่ HUB</div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:10px;background:${ac}22;border:1px solid ${ac}55;padding:7px 15px;border-radius:20px">
+      <span style="width:9px;height:9px;border-radius:50%;background:${ac}"></span>
+      <span style="font-size:14px;font-weight:800;color:#fff;font-family:var(--fb)">Staff · ${sRoleLabel[r]}</span>
+    </div>
+    <input class="slg-inp" placeholder="รหัสพนักงาน" id="slg-${r}-id" style="margin-top:4px">
+    <input class="slg-inp" placeholder="PIN (4–6 หลัก)" type="password" inputmode="numeric" id="slg-${r}-pin">
+    <button class="slg-btn" style="background:${ac};box-shadow:0 4px 16px ${ac}50" onclick="sDoLogin('${r}')">เข้าสู่ระบบ →</button>
+    <div class="slg-hint">🔒 บัญชีพนักงานผูกกับจุดที่รับผิดชอบ (เดโม: กดเข้าได้เลย)</div>
+  </div></div>`;
+}
+function sLoginInit(){
+  const map={p1:'v-p1',p2:'v-p2',p3:'v-p3',deck:'v-deck',manager:'v-manager'};
+  Object.keys(map).forEach(r=>{ const sec=document.getElementById(map[r]); if(!sec) return; const host=sec.querySelector('.tsc')||sec.querySelector('#mg-frame'); if(host && !host.querySelector('.slogin')){ if(getComputedStyle(host).position==='static') host.style.position='relative'; host.insertAdjacentHTML('beforeend',sLoginCard(r)); } });
+}
+function sDoLogin(r){ sAuth[r]=true; const o=document.getElementById('slg-'+r); if(o)o.classList.add('hide'); showToast('✓ เข้าสู่ระบบ · Staff '+sRoleLabel[r],'ok'); }
+function sLogout(r){ sAuth[r]=false; const o=document.getElementById('slg-'+r); if(o)o.classList.remove('hide'); }
+function pPhoto(input,slot){const f=input.files&&input.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{if(slot===1){cPhoto1=e.target.result;p1Render();}else{cPhoto2=e.target.result;p2Render();}};r.readAsDataURL(f);}
+
+function cProg(){return cJob.map((k,i)=>`<i class="${i<cIdx?'done':i===cIdx?'now':''}">${DN[k]}${k==='normal'&&cFFP?' ⚡':''}</i>`).join('')}
+const QR_SVG=`<svg viewBox="0 0 37 37" width="150" height="150" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg"><rect width="37" height="37" fill="#fff"/><g fill="#1b2433"><rect x="0" y="0" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="12" y="0" width="1" height="1"/><rect x="15" y="0" width="1" height="1"/><rect x="18" y="0" width="1" height="1"/><rect x="20" y="0" width="1" height="1"/><rect x="21" y="0" width="1" height="1"/><rect x="22" y="0" width="1" height="1"/><rect x="24" y="0" width="1" height="1"/><rect x="26" y="0" width="1" height="1"/><rect x="27" y="0" width="1" height="1"/><rect x="28" y="0" width="1" height="1"/><rect x="30" y="0" width="1" height="1"/><rect x="31" y="0" width="1" height="1"/><rect x="32" y="0" width="1" height="1"/><rect x="33" y="0" width="1" height="1"/><rect x="34" y="0" width="1" height="1"/><rect x="35" y="0" width="1" height="1"/><rect x="36" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="9" y="1" width="1" height="1"/><rect x="11" y="1" width="1" height="1"/><rect x="13" y="1" width="1" height="1"/><rect x="14" y="1" width="1" height="1"/><rect x="16" y="1" width="1" height="1"/><rect x="19" y="1" width="1" height="1"/><rect x="22" y="1" width="1" height="1"/><rect x="25" y="1" width="1" height="1"/><rect x="27" y="1" width="1" height="1"/><rect x="30" y="1" width="1" height="1"/><rect x="36" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="9" y="2" width="1" height="1"/><rect x="10" y="2" width="1" height="1"/><rect x="12" y="2" width="1" height="1"/><rect x="13" y="2" width="1" height="1"/><rect x="14" y="2" width="1" height="1"/><rect x="19" y="2" width="1" height="1"/><rect x="20" y="2" width="1" height="1"/><rect x="21" y="2" width="1" height="1"/><rect x="22" y="2" width="1" height="1"/><rect x="24" y="2" width="1" height="1"/><rect x="27" y="2" width="1" height="1"/><rect x="30" y="2" width="1" height="1"/><rect x="32" y="2" width="1" height="1"/><rect x="33" y="2" width="1" height="1"/><rect x="34" y="2" width="1" height="1"/><rect x="36" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="10" y="3" width="1" height="1"/><rect x="11" y="3" width="1" height="1"/><rect x="12" y="3" width="1" height="1"/><rect x="13" y="3" width="1" height="1"/><rect x="14" y="3" width="1" height="1"/><rect x="15" y="3" width="1" height="1"/><rect x="16" y="3" width="1" height="1"/><rect x="17" y="3" width="1" height="1"/><rect x="18" y="3" width="1" height="1"/><rect x="19" y="3" width="1" height="1"/><rect x="25" y="3" width="1" height="1"/><rect x="28" y="3" width="1" height="1"/><rect x="30" y="3" width="1" height="1"/><rect x="32" y="3" width="1" height="1"/><rect x="33" y="3" width="1" height="1"/><rect x="34" y="3" width="1" height="1"/><rect x="36" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="9" y="4" width="1" height="1"/><rect x="10" y="4" width="1" height="1"/><rect x="12" y="4" width="1" height="1"/><rect x="16" y="4" width="1" height="1"/><rect x="19" y="4" width="1" height="1"/><rect x="22" y="4" width="1" height="1"/><rect x="23" y="4" width="1" height="1"/><rect x="24" y="4" width="1" height="1"/><rect x="25" y="4" width="1" height="1"/><rect x="26" y="4" width="1" height="1"/><rect x="30" y="4" width="1" height="1"/><rect x="32" y="4" width="1" height="1"/><rect x="33" y="4" width="1" height="1"/><rect x="34" y="4" width="1" height="1"/><rect x="36" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="12" y="5" width="1" height="1"/><rect x="18" y="5" width="1" height="1"/><rect x="19" y="5" width="1" height="1"/><rect x="22" y="5" width="1" height="1"/><rect x="24" y="5" width="1" height="1"/><rect x="27" y="5" width="1" height="1"/><rect x="30" y="5" width="1" height="1"/><rect x="36" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="10" y="6" width="1" height="1"/><rect x="12" y="6" width="1" height="1"/><rect x="14" y="6" width="1" height="1"/><rect x="16" y="6" width="1" height="1"/><rect x="18" y="6" width="1" height="1"/><rect x="20" y="6" width="1" height="1"/><rect x="22" y="6" width="1" height="1"/><rect x="24" y="6" width="1" height="1"/><rect x="26" y="6" width="1" height="1"/><rect x="28" y="6" width="1" height="1"/><rect x="30" y="6" width="1" height="1"/><rect x="31" y="6" width="1" height="1"/><rect x="32" y="6" width="1" height="1"/><rect x="33" y="6" width="1" height="1"/><rect x="34" y="6" width="1" height="1"/><rect x="35" y="6" width="1" height="1"/><rect x="36" y="6" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="9" y="7" width="1" height="1"/><rect x="10" y="7" width="1" height="1"/><rect x="11" y="7" width="1" height="1"/><rect x="12" y="7" width="1" height="1"/><rect x="13" y="7" width="1" height="1"/><rect x="15" y="7" width="1" height="1"/><rect x="16" y="7" width="1" height="1"/><rect x="27" y="7" width="1" height="1"/><rect x="0" y="8" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="10" y="8" width="1" height="1"/><rect x="13" y="8" width="1" height="1"/><rect x="15" y="8" width="1" height="1"/><rect x="18" y="8" width="1" height="1"/><rect x="19" y="8" width="1" height="1"/><rect x="20" y="8" width="1" height="1"/><rect x="21" y="8" width="1" height="1"/><rect x="22" y="8" width="1" height="1"/><rect x="24" y="8" width="1" height="1"/><rect x="26" y="8" width="1" height="1"/><rect x="27" y="8" width="1" height="1"/><rect x="28" y="8" width="1" height="1"/><rect x="30" y="8" width="1" height="1"/><rect x="31" y="8" width="1" height="1"/><rect x="32" y="8" width="1" height="1"/><rect x="33" y="8" width="1" height="1"/><rect x="34" y="8" width="1" height="1"/><rect x="2" y="9" width="1" height="1"/><rect x="11" y="9" width="1" height="1"/><rect x="13" y="9" width="1" height="1"/><rect x="14" y="9" width="1" height="1"/><rect x="15" y="9" width="1" height="1"/><rect x="16" y="9" width="1" height="1"/><rect x="21" y="9" width="1" height="1"/><rect x="26" y="9" width="1" height="1"/><rect x="27" y="9" width="1" height="1"/><rect x="28" y="9" width="1" height="1"/><rect x="29" y="9" width="1" height="1"/><rect x="30" y="9" width="1" height="1"/><rect x="31" y="9" width="1" height="1"/><rect x="34" y="9" width="1" height="1"/><rect x="36" y="9" width="1" height="1"/><rect x="1" y="10" width="1" height="1"/><rect x="3" y="10" width="1" height="1"/><rect x="4" y="10" width="1" height="1"/><rect x="5" y="10" width="1" height="1"/><rect x="6" y="10" width="1" height="1"/><rect x="8" y="10" width="1" height="1"/><rect x="11" y="10" width="1" height="1"/><rect x="20" y="10" width="1" height="1"/><rect x="21" y="10" width="1" height="1"/><rect x="23" y="10" width="1" height="1"/><rect x="24" y="10" width="1" height="1"/><rect x="25" y="10" width="1" height="1"/><rect x="26" y="10" width="1" height="1"/><rect x="27" y="10" width="1" height="1"/><rect x="28" y="10" width="1" height="1"/><rect x="30" y="10" width="1" height="1"/><rect x="31" y="10" width="1" height="1"/><rect x="32" y="10" width="1" height="1"/><rect x="35" y="10" width="1" height="1"/><rect x="36" y="10" width="1" height="1"/><rect x="0" y="11" width="1" height="1"/><rect x="3" y="11" width="1" height="1"/><rect x="4" y="11" width="1" height="1"/><rect x="7" y="11" width="1" height="1"/><rect x="10" y="11" width="1" height="1"/><rect x="12" y="11" width="1" height="1"/><rect x="16" y="11" width="1" height="1"/><rect x="18" y="11" width="1" height="1"/><rect x="21" y="11" width="1" height="1"/><rect x="22" y="11" width="1" height="1"/><rect x="23" y="11" width="1" height="1"/><rect x="27" y="11" width="1" height="1"/><rect x="28" y="11" width="1" height="1"/><rect x="30" y="11" width="1" height="1"/><rect x="36" y="11" width="1" height="1"/><rect x="1" y="12" width="1" height="1"/><rect x="2" y="12" width="1" height="1"/><rect x="4" y="12" width="1" height="1"/><rect x="5" y="12" width="1" height="1"/><rect x="6" y="12" width="1" height="1"/><rect x="9" y="12" width="1" height="1"/><rect x="10" y="12" width="1" height="1"/><rect x="11" y="12" width="1" height="1"/><rect x="13" y="12" width="1" height="1"/><rect x="17" y="12" width="1" height="1"/><rect x="18" y="12" width="1" height="1"/><rect x="20" y="12" width="1" height="1"/><rect x="22" y="12" width="1" height="1"/><rect x="23" y="12" width="1" height="1"/><rect x="25" y="12" width="1" height="1"/><rect x="28" y="12" width="1" height="1"/><rect x="29" y="12" width="1" height="1"/><rect x="30" y="12" width="1" height="1"/><rect x="31" y="12" width="1" height="1"/><rect x="33" y="12" width="1" height="1"/><rect x="0" y="13" width="1" height="1"/><rect x="2" y="13" width="1" height="1"/><rect x="3" y="13" width="1" height="1"/><rect x="4" y="13" width="1" height="1"/><rect x="5" y="13" width="1" height="1"/><rect x="8" y="13" width="1" height="1"/><rect x="9" y="13" width="1" height="1"/><rect x="10" y="13" width="1" height="1"/><rect x="13" y="13" width="1" height="1"/><rect x="15" y="13" width="1" height="1"/><rect x="16" y="13" width="1" height="1"/><rect x="17" y="13" width="1" height="1"/><rect x="19" y="13" width="1" height="1"/><rect x="21" y="13" width="1" height="1"/><rect x="22" y="13" width="1" height="1"/><rect x="23" y="13" width="1" height="1"/><rect x="24" y="13" width="1" height="1"/><rect x="25" y="13" width="1" height="1"/><rect x="26" y="13" width="1" height="1"/><rect x="30" y="13" width="1" height="1"/><rect x="31" y="13" width="1" height="1"/><rect x="34" y="13" width="1" height="1"/><rect x="1" y="14" width="1" height="1"/><rect x="3" y="14" width="1" height="1"/><rect x="6" y="14" width="1" height="1"/><rect x="7" y="14" width="1" height="1"/><rect x="8" y="14" width="1" height="1"/><rect x="9" y="14" width="1" height="1"/><rect x="10" y="14" width="1" height="1"/><rect x="13" y="14" width="1" height="1"/><rect x="14" y="14" width="1" height="1"/><rect x="15" y="14" width="1" height="1"/><rect x="17" y="14" width="1" height="1"/><rect x="19" y="14" width="1" height="1"/><rect x="21" y="14" width="1" height="1"/><rect x="24" y="14" width="1" height="1"/><rect x="27" y="14" width="1" height="1"/><rect x="30" y="14" width="1" height="1"/><rect x="32" y="14" width="1" height="1"/><rect x="33" y="14" width="1" height="1"/><rect x="36" y="14" width="1" height="1"/><rect x="0" y="15" width="1" height="1"/><rect x="1" y="15" width="1" height="1"/><rect x="2" y="15" width="1" height="1"/><rect x="3" y="15" width="1" height="1"/><rect x="7" y="15" width="1" height="1"/><rect x="10" y="15" width="1" height="1"/><rect x="11" y="15" width="1" height="1"/><rect x="12" y="15" width="1" height="1"/><rect x="13" y="15" width="1" height="1"/><rect x="14" y="15" width="1" height="1"/><rect x="15" y="15" width="1" height="1"/><rect x="17" y="15" width="1" height="1"/><rect x="18" y="15" width="1" height="1"/><rect x="21" y="15" width="1" height="1"/><rect x="22" y="15" width="1" height="1"/><rect x="24" y="15" width="1" height="1"/><rect x="29" y="15" width="1" height="1"/><rect x="36" y="15" width="1" height="1"/><rect x="0" y="16" width="1" height="1"/><rect x="1" y="16" width="1" height="1"/><rect x="2" y="16" width="1" height="1"/><rect x="5" y="16" width="1" height="1"/><rect x="6" y="16" width="1" height="1"/><rect x="10" y="16" width="1" height="1"/><rect x="11" y="16" width="1" height="1"/><rect x="12" y="16" width="1" height="1"/><rect x="13" y="16" width="1" height="1"/><rect x="15" y="16" width="1" height="1"/><rect x="16" y="16" width="1" height="1"/><rect x="21" y="16" width="1" height="1"/><rect x="24" y="16" width="1" height="1"/><rect x="25" y="16" width="1" height="1"/><rect x="27" y="16" width="1" height="1"/><rect x="29" y="16" width="1" height="1"/><rect x="30" y="16" width="1" height="1"/><rect x="31" y="16" width="1" height="1"/><rect x="33" y="16" width="1" height="1"/><rect x="35" y="16" width="1" height="1"/><rect x="36" y="16" width="1" height="1"/><rect x="0" y="17" width="1" height="1"/><rect x="1" y="17" width="1" height="1"/><rect x="3" y="17" width="1" height="1"/><rect x="4" y="17" width="1" height="1"/><rect x="7" y="17" width="1" height="1"/><rect x="9" y="17" width="1" height="1"/><rect x="12" y="17" width="1" height="1"/><rect x="13" y="17" width="1" height="1"/><rect x="15" y="17" width="1" height="1"/><rect x="18" y="17" width="1" height="1"/><rect x="20" y="17" width="1" height="1"/><rect x="22" y="17" width="1" height="1"/><rect x="24" y="17" width="1" height="1"/><rect x="29" y="17" width="1" height="1"/><rect x="31" y="17" width="1" height="1"/><rect x="36" y="17" width="1" height="1"/><rect x="2" y="18" width="1" height="1"/><rect x="3" y="18" width="1" height="1"/><rect x="4" y="18" width="1" height="1"/><rect x="6" y="18" width="1" height="1"/><rect x="7" y="18" width="1" height="1"/><rect x="8" y="18" width="1" height="1"/><rect x="10" y="18" width="1" height="1"/><rect x="13" y="18" width="1" height="1"/><rect x="14" y="18" width="1" height="1"/><rect x="15" y="18" width="1" height="1"/><rect x="16" y="18" width="1" height="1"/><rect x="19" y="18" width="1" height="1"/><rect x="21" y="18" width="1" height="1"/><rect x="22" y="18" width="1" height="1"/><rect x="27" y="18" width="1" height="1"/><rect x="29" y="18" width="1" height="1"/><rect x="30" y="18" width="1" height="1"/><rect x="31" y="18" width="1" height="1"/><rect x="35" y="18" width="1" height="1"/><rect x="36" y="18" width="1" height="1"/><rect x="0" y="19" width="1" height="1"/><rect x="2" y="19" width="1" height="1"/><rect x="10" y="19" width="1" height="1"/><rect x="15" y="19" width="1" height="1"/><rect x="18" y="19" width="1" height="1"/><rect x="19" y="19" width="1" height="1"/><rect x="20" y="19" width="1" height="1"/><rect x="21" y="19" width="1" height="1"/><rect x="24" y="19" width="1" height="1"/><rect x="27" y="19" width="1" height="1"/><rect x="29" y="19" width="1" height="1"/><rect x="30" y="19" width="1" height="1"/><rect x="31" y="19" width="1" height="1"/><rect x="36" y="19" width="1" height="1"/><rect x="0" y="20" width="1" height="1"/><rect x="4" y="20" width="1" height="1"/><rect x="6" y="20" width="1" height="1"/><rect x="12" y="20" width="1" height="1"/><rect x="14" y="20" width="1" height="1"/><rect x="15" y="20" width="1" height="1"/><rect x="16" y="20" width="1" height="1"/><rect x="17" y="20" width="1" height="1"/><rect x="18" y="20" width="1" height="1"/><rect x="19" y="20" width="1" height="1"/><rect x="25" y="20" width="1" height="1"/><rect x="28" y="20" width="1" height="1"/><rect x="29" y="20" width="1" height="1"/><rect x="30" y="20" width="1" height="1"/><rect x="35" y="20" width="1" height="1"/><rect x="36" y="20" width="1" height="1"/><rect x="1" y="21" width="1" height="1"/><rect x="2" y="21" width="1" height="1"/><rect x="3" y="21" width="1" height="1"/><rect x="4" y="21" width="1" height="1"/><rect x="5" y="21" width="1" height="1"/><rect x="10" y="21" width="1" height="1"/><rect x="11" y="21" width="1" height="1"/><rect x="14" y="21" width="1" height="1"/><rect x="15" y="21" width="1" height="1"/><rect x="16" y="21" width="1" height="1"/><rect x="19" y="21" width="1" height="1"/><rect x="20" y="21" width="1" height="1"/><rect x="22" y="21" width="1" height="1"/><rect x="23" y="21" width="1" height="1"/><rect x="24" y="21" width="1" height="1"/><rect x="25" y="21" width="1" height="1"/><rect x="26" y="21" width="1" height="1"/><rect x="29" y="21" width="1" height="1"/><rect x="31" y="21" width="1" height="1"/><rect x="33" y="21" width="1" height="1"/><rect x="34" y="21" width="1" height="1"/><rect x="36" y="21" width="1" height="1"/><rect x="1" y="22" width="1" height="1"/><rect x="2" y="22" width="1" height="1"/><rect x="3" y="22" width="1" height="1"/><rect x="4" y="22" width="1" height="1"/><rect x="6" y="22" width="1" height="1"/><rect x="9" y="22" width="1" height="1"/><rect x="11" y="22" width="1" height="1"/><rect x="15" y="22" width="1" height="1"/><rect x="16" y="22" width="1" height="1"/><rect x="18" y="22" width="1" height="1"/><rect x="19" y="22" width="1" height="1"/><rect x="22" y="22" width="1" height="1"/><rect x="26" y="22" width="1" height="1"/><rect x="27" y="22" width="1" height="1"/><rect x="28" y="22" width="1" height="1"/><rect x="29" y="22" width="1" height="1"/><rect x="31" y="22" width="1" height="1"/><rect x="33" y="22" width="1" height="1"/><rect x="35" y="22" width="1" height="1"/><rect x="36" y="22" width="1" height="1"/><rect x="0" y="23" width="1" height="1"/><rect x="2" y="23" width="1" height="1"/><rect x="4" y="23" width="1" height="1"/><rect x="5" y="23" width="1" height="1"/><rect x="7" y="23" width="1" height="1"/><rect x="8" y="23" width="1" height="1"/><rect x="9" y="23" width="1" height="1"/><rect x="11" y="23" width="1" height="1"/><rect x="12" y="23" width="1" height="1"/><rect x="19" y="23" width="1" height="1"/><rect x="20" y="23" width="1" height="1"/><rect x="26" y="23" width="1" height="1"/><rect x="28" y="23" width="1" height="1"/><rect x="30" y="23" width="1" height="1"/><rect x="31" y="23" width="1" height="1"/><rect x="32" y="23" width="1" height="1"/><rect x="35" y="23" width="1" height="1"/><rect x="36" y="23" width="1" height="1"/><rect x="1" y="24" width="1" height="1"/><rect x="3" y="24" width="1" height="1"/><rect x="4" y="24" width="1" height="1"/><rect x="5" y="24" width="1" height="1"/><rect x="6" y="24" width="1" height="1"/><rect x="11" y="24" width="1" height="1"/><rect x="12" y="24" width="1" height="1"/><rect x="14" y="24" width="1" height="1"/><rect x="15" y="24" width="1" height="1"/><rect x="18" y="24" width="1" height="1"/><rect x="19" y="24" width="1" height="1"/><rect x="20" y="24" width="1" height="1"/><rect x="21" y="24" width="1" height="1"/><rect x="22" y="24" width="1" height="1"/><rect x="23" y="24" width="1" height="1"/><rect x="25" y="24" width="1" height="1"/><rect x="28" y="24" width="1" height="1"/><rect x="30" y="24" width="1" height="1"/><rect x="35" y="24" width="1" height="1"/><rect x="36" y="24" width="1" height="1"/><rect x="0" y="25" width="1" height="1"/><rect x="1" y="25" width="1" height="1"/><rect x="4" y="25" width="1" height="1"/><rect x="5" y="25" width="1" height="1"/><rect x="9" y="25" width="1" height="1"/><rect x="10" y="25" width="1" height="1"/><rect x="15" y="25" width="1" height="1"/><rect x="16" y="25" width="1" height="1"/><rect x="21" y="25" width="1" height="1"/><rect x="23" y="25" width="1" height="1"/><rect x="24" y="25" width="1" height="1"/><rect x="26" y="25" width="1" height="1"/><rect x="27" y="25" width="1" height="1"/><rect x="28" y="25" width="1" height="1"/><rect x="29" y="25" width="1" height="1"/><rect x="31" y="25" width="1" height="1"/><rect x="33" y="25" width="1" height="1"/><rect x="34" y="25" width="1" height="1"/><rect x="36" y="25" width="1" height="1"/><rect x="0" y="26" width="1" height="1"/><rect x="6" y="26" width="1" height="1"/><rect x="7" y="26" width="1" height="1"/><rect x="8" y="26" width="1" height="1"/><rect x="11" y="26" width="1" height="1"/><rect x="12" y="26" width="1" height="1"/><rect x="17" y="26" width="1" height="1"/><rect x="20" y="26" width="1" height="1"/><rect x="22" y="26" width="1" height="1"/><rect x="25" y="26" width="1" height="1"/><rect x="26" y="26" width="1" height="1"/><rect x="27" y="26" width="1" height="1"/><rect x="29" y="26" width="1" height="1"/><rect x="32" y="26" width="1" height="1"/><rect x="33" y="26" width="1" height="1"/><rect x="35" y="26" width="1" height="1"/><rect x="36" y="26" width="1" height="1"/><rect x="0" y="27" width="1" height="1"/><rect x="2" y="27" width="1" height="1"/><rect x="4" y="27" width="1" height="1"/><rect x="8" y="27" width="1" height="1"/><rect x="10" y="27" width="1" height="1"/><rect x="11" y="27" width="1" height="1"/><rect x="13" y="27" width="1" height="1"/><rect x="16" y="27" width="1" height="1"/><rect x="23" y="27" width="1" height="1"/><rect x="27" y="27" width="1" height="1"/><rect x="30" y="27" width="1" height="1"/><rect x="35" y="27" width="1" height="1"/><rect x="36" y="27" width="1" height="1"/><rect x="0" y="28" width="1" height="1"/><rect x="2" y="28" width="1" height="1"/><rect x="3" y="28" width="1" height="1"/><rect x="6" y="28" width="1" height="1"/><rect x="8" y="28" width="1" height="1"/><rect x="9" y="28" width="1" height="1"/><rect x="10" y="28" width="1" height="1"/><rect x="11" y="28" width="1" height="1"/><rect x="12" y="28" width="1" height="1"/><rect x="14" y="28" width="1" height="1"/><rect x="16" y="28" width="1" height="1"/><rect x="17" y="28" width="1" height="1"/><rect x="18" y="28" width="1" height="1"/><rect x="20" y="28" width="1" height="1"/><rect x="22" y="28" width="1" height="1"/><rect x="24" y="28" width="1" height="1"/><rect x="25" y="28" width="1" height="1"/><rect x="28" y="28" width="1" height="1"/><rect x="29" y="28" width="1" height="1"/><rect x="30" y="28" width="1" height="1"/><rect x="31" y="28" width="1" height="1"/><rect x="32" y="28" width="1" height="1"/><rect x="36" y="28" width="1" height="1"/><rect x="8" y="29" width="1" height="1"/><rect x="12" y="29" width="1" height="1"/><rect x="13" y="29" width="1" height="1"/><rect x="15" y="29" width="1" height="1"/><rect x="16" y="29" width="1" height="1"/><rect x="17" y="29" width="1" height="1"/><rect x="21" y="29" width="1" height="1"/><rect x="23" y="29" width="1" height="1"/><rect x="24" y="29" width="1" height="1"/><rect x="26" y="29" width="1" height="1"/><rect x="27" y="29" width="1" height="1"/><rect x="28" y="29" width="1" height="1"/><rect x="32" y="29" width="1" height="1"/><rect x="36" y="29" width="1" height="1"/><rect x="0" y="30" width="1" height="1"/><rect x="1" y="30" width="1" height="1"/><rect x="2" y="30" width="1" height="1"/><rect x="3" y="30" width="1" height="1"/><rect x="4" y="30" width="1" height="1"/><rect x="5" y="30" width="1" height="1"/><rect x="6" y="30" width="1" height="1"/><rect x="10" y="30" width="1" height="1"/><rect x="11" y="30" width="1" height="1"/><rect x="13" y="30" width="1" height="1"/><rect x="14" y="30" width="1" height="1"/><rect x="15" y="30" width="1" height="1"/><rect x="17" y="30" width="1" height="1"/><rect x="19" y="30" width="1" height="1"/><rect x="21" y="30" width="1" height="1"/><rect x="24" y="30" width="1" height="1"/><rect x="26" y="30" width="1" height="1"/><rect x="27" y="30" width="1" height="1"/><rect x="28" y="30" width="1" height="1"/><rect x="30" y="30" width="1" height="1"/><rect x="32" y="30" width="1" height="1"/><rect x="35" y="30" width="1" height="1"/><rect x="36" y="30" width="1" height="1"/><rect x="0" y="31" width="1" height="1"/><rect x="6" y="31" width="1" height="1"/><rect x="8" y="31" width="1" height="1"/><rect x="10" y="31" width="1" height="1"/><rect x="11" y="31" width="1" height="1"/><rect x="13" y="31" width="1" height="1"/><rect x="15" y="31" width="1" height="1"/><rect x="16" y="31" width="1" height="1"/><rect x="17" y="31" width="1" height="1"/><rect x="18" y="31" width="1" height="1"/><rect x="21" y="31" width="1" height="1"/><rect x="22" y="31" width="1" height="1"/><rect x="28" y="31" width="1" height="1"/><rect x="32" y="31" width="1" height="1"/><rect x="35" y="31" width="1" height="1"/><rect x="36" y="31" width="1" height="1"/><rect x="0" y="32" width="1" height="1"/><rect x="2" y="32" width="1" height="1"/><rect x="3" y="32" width="1" height="1"/><rect x="4" y="32" width="1" height="1"/><rect x="6" y="32" width="1" height="1"/><rect x="8" y="32" width="1" height="1"/><rect x="9" y="32" width="1" height="1"/><rect x="10" y="32" width="1" height="1"/><rect x="12" y="32" width="1" height="1"/><rect x="13" y="32" width="1" height="1"/><rect x="14" y="32" width="1" height="1"/><rect x="16" y="32" width="1" height="1"/><rect x="19" y="32" width="1" height="1"/><rect x="21" y="32" width="1" height="1"/><rect x="25" y="32" width="1" height="1"/><rect x="27" y="32" width="1" height="1"/><rect x="28" y="32" width="1" height="1"/><rect x="29" y="32" width="1" height="1"/><rect x="30" y="32" width="1" height="1"/><rect x="31" y="32" width="1" height="1"/><rect x="32" y="32" width="1" height="1"/><rect x="33" y="32" width="1" height="1"/><rect x="35" y="32" width="1" height="1"/><rect x="36" y="32" width="1" height="1"/><rect x="0" y="33" width="1" height="1"/><rect x="2" y="33" width="1" height="1"/><rect x="3" y="33" width="1" height="1"/><rect x="4" y="33" width="1" height="1"/><rect x="6" y="33" width="1" height="1"/><rect x="8" y="33" width="1" height="1"/><rect x="9" y="33" width="1" height="1"/><rect x="10" y="33" width="1" height="1"/><rect x="11" y="33" width="1" height="1"/><rect x="14" y="33" width="1" height="1"/><rect x="15" y="33" width="1" height="1"/><rect x="18" y="33" width="1" height="1"/><rect x="20" y="33" width="1" height="1"/><rect x="21" y="33" width="1" height="1"/><rect x="22" y="33" width="1" height="1"/><rect x="23" y="33" width="1" height="1"/><rect x="24" y="33" width="1" height="1"/><rect x="26" y="33" width="1" height="1"/><rect x="28" y="33" width="1" height="1"/><rect x="29" y="33" width="1" height="1"/><rect x="30" y="33" width="1" height="1"/><rect x="32" y="33" width="1" height="1"/><rect x="33" y="33" width="1" height="1"/><rect x="36" y="33" width="1" height="1"/><rect x="0" y="34" width="1" height="1"/><rect x="2" y="34" width="1" height="1"/><rect x="3" y="34" width="1" height="1"/><rect x="4" y="34" width="1" height="1"/><rect x="6" y="34" width="1" height="1"/><rect x="8" y="34" width="1" height="1"/><rect x="9" y="34" width="1" height="1"/><rect x="10" y="34" width="1" height="1"/><rect x="11" y="34" width="1" height="1"/><rect x="12" y="34" width="1" height="1"/><rect x="14" y="34" width="1" height="1"/><rect x="15" y="34" width="1" height="1"/><rect x="16" y="34" width="1" height="1"/><rect x="18" y="34" width="1" height="1"/><rect x="19" y="34" width="1" height="1"/><rect x="21" y="34" width="1" height="1"/><rect x="24" y="34" width="1" height="1"/><rect x="29" y="34" width="1" height="1"/><rect x="30" y="34" width="1" height="1"/><rect x="33" y="34" width="1" height="1"/><rect x="35" y="34" width="1" height="1"/><rect x="36" y="34" width="1" height="1"/><rect x="0" y="35" width="1" height="1"/><rect x="6" y="35" width="1" height="1"/><rect x="10" y="35" width="1" height="1"/><rect x="13" y="35" width="1" height="1"/><rect x="14" y="35" width="1" height="1"/><rect x="15" y="35" width="1" height="1"/><rect x="19" y="35" width="1" height="1"/><rect x="20" y="35" width="1" height="1"/><rect x="28" y="35" width="1" height="1"/><rect x="30" y="35" width="1" height="1"/><rect x="32" y="35" width="1" height="1"/><rect x="36" y="35" width="1" height="1"/><rect x="0" y="36" width="1" height="1"/><rect x="1" y="36" width="1" height="1"/><rect x="2" y="36" width="1" height="1"/><rect x="3" y="36" width="1" height="1"/><rect x="4" y="36" width="1" height="1"/><rect x="5" y="36" width="1" height="1"/><rect x="6" y="36" width="1" height="1"/><rect x="8" y="36" width="1" height="1"/><rect x="10" y="36" width="1" height="1"/><rect x="12" y="36" width="1" height="1"/><rect x="13" y="36" width="1" height="1"/><rect x="14" y="36" width="1" height="1"/><rect x="15" y="36" width="1" height="1"/><rect x="16" y="36" width="1" height="1"/><rect x="17" y="36" width="1" height="1"/><rect x="19" y="36" width="1" height="1"/><rect x="20" y="36" width="1" height="1"/><rect x="25" y="36" width="1" height="1"/><rect x="27" y="36" width="1" height="1"/><rect x="30" y="36" width="1" height="1"/><rect x="35" y="36" width="1" height="1"/><rect x="36" y="36" width="1" height="1"/></g></svg>`;
+function renderCQR(){ const box=document.getElementById('c-qr'); if(box) box.innerHTML=QR_SVG; }
+function cIssue(){ cTickets=cJob.map(k=>DP[k]+'-'+String(40+Math.floor(Math.random()*50)).padStart(3,'0')); cIdx=0; cGo('queue'); }
+
+let cPoints=120, cQz={open:false,idx:0,answered:false,sel:-1};
+const cQuiz=[
+  {cat:'ขับขี่รถตู้ทึบ',q:'ถอยรถตู้ทึบเข้าจุดลงของ จุดอันตรายสุดคือ?',a:['ถอยเร็วๆ ให้เสร็จไว','จุดอับสายตาหลังตู้ — ต้องมีคนโบกหรือกล้องถอย','บีบแตรแล้วถอยได้เลย'],c:1,e:'ตู้ทึบบังสายตาด้านหลังทั้งหมด ถอยช้า + มีคนโบก/กล้องถอยช่วยเสมอ'},
+  {cat:'ขับขี่รถตู้ทึบ',q:'เจอลมขวางแรงบนสะพาน/ทางโล่ง ควรทำอย่างไร?',a:['เร่งผ่านไปเร็วๆ','ลดความเร็ว จับพวงมาลัยให้มั่น','เปิดกระจกระบายลม'],c:1,e:'ตู้ทึบรับลมข้างเหมือนใบเรือ ความเร็วสูงเสี่ยงเสียการควบคุม/พลิกคว่ำ'},
+  {cat:'ขับขี่รถตู้ทึบ',q:'จัดวางพัสดุในตู้ให้ปลอดภัยควร?',a:['วางของหนักไว้บนสุด','กระจายน้ำหนักสมดุล ของหนักไว้ล่าง','วางกองรวมท้ายรถ'],c:1,e:'น้ำหนักสมดุล-ของหนักอยู่ล่าง ช่วยการทรงตัว เบรกและเข้าโค้งปลอดภัย'},
+  {cat:'ยกของปลอดภัย',q:'ยกกล่องหนักจากพื้น ท่าที่ถูกคือ?',a:['ก้มหลังลงไปยก','ย่อเข่า หลังตรง ใช้แรงขาดันขึ้น','เหวี่ยงตัวช่วยผ่อนแรง'],c:1,e:'ย่อเข่า–หลังตรง–ใช้ขา ป้องกันหมอนรองกระดูกสันหลังบาดเจ็บ'},
+  {cat:'ยกของปลอดภัย',q:'พัสดุหนักเกินกำลังคนเดียว ควร?',a:['ฝืนยกให้เสร็จไว','ใช้รถเข็นหรือขอเพื่อนช่วย','โยนขึ้นรถเร็วๆ'],c:1,e:'ของหนักเกิน = ใช้อุปกรณ์ช่วยหรือยก 2 คน อย่าฝืนยกคนเดียว'},
+  {cat:'ยกของปลอดภัย',q:'ขณะแบกของแล้วต้องหันไปวาง ควร?',a:['บิดเอวหันไป ประหยัดเวลา','หันทั้งตัวด้วยการก้าวเท้า','เอนตัวเหวี่ยงของ'],c:1,e:'บิดเอวขณะแบกของเสี่ยงหลังคลาด/เคล็ด — หมุนทั้งตัวด้วยเท้าแทน'},
+  {cat:'กฎจราจร',q:'ง่วงนอนระหว่างขับส่งของ ควร?',a:['ฝืนขับให้ถึงไว','จอดพักในจุดปลอดภัย','ขับเร็วขึ้นให้ถึงเร็ว'],c:1,e:'ง่วง = อันตรายเท่าเมา จอดพัก 15–20 นาที ปลอดภัยกว่าฝืน'},
+  {cat:'กฎจราจร',q:'ขับผ่านเขตชุมชน/หน้าโรงเรียน ควร?',a:['ขับปกติเหมือนถนนใหญ่','ลดความเร็ว ระวังคนข้าม','เร่งผ่านให้พ้นเร็วๆ'],c:1,e:'เขตชุมชนมีคนเดิน/เด็ก ลดความเร็วตามป้าย พร้อมเบรกตลอด'},
+  {cat:'กฎจราจร',q:'ก่อนออกรถส่งของทุกครั้งต้อง?',a:['คาดเข็มขัด + เช็กกระจก/ยาง/ไฟ','รีบออกให้ทันเวลา','คุยโทรศัพท์ไปด้วยได้'],c:0,e:'คาดเข็มขัดทุกครั้ง + เช็กสภาพรถก่อนออก ลดความเสี่ยงอุบัติเหตุ'},
+];
+function cQzStart(){ cQz={open:true,idx:Math.floor(Math.random()*cQuiz.length),answered:false,sel:-1}; cGo('queue'); }
+function cQzAns(i){ if(cQz.answered) return; cQz.sel=i; cQz.answered=true; if(i===cQuiz[cQz.idx].c){ cPoints+=10; showToast('✓ ถูกต้อง! +10 แต้ม','ok'); } else { showToast('✗ ยังไม่ถูก · ดูเฉลย','warn'); } cGo('queue'); }
+function cQzNext(){ cQz.idx=Math.floor(Math.random()*cQuiz.length); cQz.answered=false; cQz.sel=-1; cGo('queue'); }
+function cQzClose(){ cQz.open=false; cGo('queue'); }
+function cQzBox(){
+  if(!cQz.open) return '';
+  const q=cQuiz[cQz.idx], A=cQz.answered;
+  const opts=q.a.map((opt,i)=>{
+    let st='background:#fff;border:1px solid var(--line);color:var(--text)';
+    if(A){ if(i===q.c) st='background:var(--okbg);border:1px solid var(--ok);color:var(--ok)'; else if(i===cQz.sel) st='background:#fff0ef;border:1px solid var(--bad);color:var(--bad)'; }
+    return `<button onclick="cQzAns(${i})" ${A?'disabled':''} style="${st};border-radius:9px;padding:9px 11px;font-size:12px;font-weight:700;text-align:left;cursor:${A?'default':'pointer'};width:100%;margin-bottom:6px;font-family:var(--fb)">${opt}${A&&i===q.c?' ✓':''}</button>`;
+  }).join('');
+  const exp=A?`<div style="background:#eef6ff;border-radius:9px;padding:9px 11px;font-size:11px;color:#1763a6;margin-top:2px;line-height:1.5">💡 ${q.e}</div>
+    <button class="go gh" style="margin-top:9px;padding:9px;font-size:12.5px" onclick="cQzNext()">ข้อถัดไป →</button>
+    <button onclick="cQzClose()" style="width:100%;margin-top:6px;background:none;border:none;color:var(--muted);font-size:11px;cursor:pointer">ปิดแบบทดสอบ</button>`:'';
+  return `<div style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;text-align:left">
+    <div style="font-size:10px;color:var(--accent2);font-weight:800;margin-bottom:4px">🛡️ ${q.cat}</div>
+    <div style="font-size:13px;font-weight:800;margin-bottom:10px;line-height:1.4">${q.q}</div>${opts}${exp}</div>`;
+}
+function cGameStart(){
+  const box=document.getElementById('cgame-box'); if(!box) return;
+  let hits=0,t=8;
+  box.innerHTML='<div style="background:#11151c;border-radius:12px;padding:12px;text-align:center"><div style="color:var(--accent);font-size:12px;margin-bottom:8px;font-weight:800;font-family:var(--fb)">แตะพัสดุให้ได้เยอะสุด · <span id="cg-t">8</span> วิ · <span id="cg-h">0</span> ชิ้น</div><div id="cg-grid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px"></div></div>';
+  const grid=document.getElementById('cg-grid');
+  for(let i=0;i<8;i++){ const c=document.createElement('button'); c.style.cssText='aspect-ratio:1;border:none;border-radius:8px;background:#1f2d44;color:#3a4a66;font-size:17px;cursor:pointer;transition:transform .1s'; c.textContent='📦'; grid.appendChild(c); }
+  const cells=[...grid.children]; let active=-1;
+  const flash=()=>{ if(active>=0){cells[active].style.background='#1f2d44';cells[active].style.color='#3a4a66';} active=Math.floor(Math.random()*8); cells[active].style.background='var(--accent)'; cells[active].style.color='#946c00'; };
+  cells.forEach((c,i)=>c.onclick=()=>{ if(i===active){ hits++; const he=document.getElementById('cg-h'); if(he)he.textContent=hits; c.style.background='var(--ok)'; c.style.color='#fff'; c.style.transform='scale(.9)'; active=-1; } });
+  flash(); const fi=setInterval(flash,720);
+  const ti=setInterval(()=>{ const te=document.getElementById('cg-t'); if(!te){ clearInterval(fi); clearInterval(ti); return; } t--; te.textContent=t; if(t<=0){ clearInterval(fi); clearInterval(ti); cPoints+=hits*5; showToast('📦 จับได้ '+hits+' ชิ้น · +'+(hits*5)+' แต้ม!','ok'); cGo('queue'); } },1000);
+}
+function cScan(){ cDepotCode='HKW-HUB-U!&U2-F-20260604-0246'; cGo('form'); }
+function cGo(s){
+  const el=document.getElementById('c-screen');
+  if(s==='scan'){
+    document.getElementById('c-loc').textContent='เข้าระบบ';
+    el.innerHTML=`<div class="bd" style="align-items:center;text-align:center;justify-content:space-between;padding:0;background:linear-gradient(180deg,#fff7d4 0%,#ffffff 44%)">
+        <div style="width:100%;padding:34px 22px 0;display:flex;flex-direction:column;align-items:center;gap:18px">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px">
+            <div style="display:inline-flex;align-items:center;background:var(--accent);border-radius:8px;padding:8px 18px;box-shadow:0 3px 12px rgba(255,204,0,.45)">
+              <span style="font-family:var(--fn);font-size:32px;font-weight:700;color:var(--accent2);letter-spacing:2px;line-height:1">DHL</span>
+            </div>
+            <div style="font-size:11px;font-weight:800;color:var(--muted);letter-spacing:3px">eCOMMERCE SOLUTION</div>
+          </div>
+          <div style="display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:4px">
+            <svg width="86" height="86" viewBox="0 0 64 64" style="filter:drop-shadow(0 5px 14px rgba(212,5,17,.18))"><polygon points="32,6 56,19 32,32 8,19" fill="var(--accent)"/><polygon points="8,19 32,32 32,58 8,45" fill="var(--text)"/><polygon points="56,19 32,32 32,58 56,45" fill="var(--accent2)"/></svg>
+            <div style="font-family:var(--fn);font-size:50px;font-weight:700;color:var(--text);letter-spacing:3px;line-height:.95;margin-top:10px">HUB</div>
+            <div style="display:inline-block;background:var(--accent2);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:1.5px;padding:3px 13px;border-radius:20px">QUEUE SYSTEM</div>
+            <div style="font-size:12.5px;color:var(--muted);font-weight:600;margin-top:5px">ระบบจัดคิวนำของลงที่ HUB</div>
+          </div>
+        </div>
+        <div style="width:100%;padding:0 20px 26px">
+          <div style="background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px 16px;margin-bottom:14px;box-shadow:0 4px 18px rgba(27,36,51,.07)">
+            <div style="font-size:32px;margin-bottom:6px">📷</div>
+            <div style="font-size:14px;font-weight:800;color:var(--text)">สแกน QR ใบงานเพื่อเริ่ม</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.55">ใบงานรายวัน (Depot / เอกสาร)<br>= ตั๋วเข้าทำงานที่ HUB</div>
+          </div>
+          <button class="go" style="width:100%;margin:0;background:var(--accent2);box-shadow:0 4px 16px rgba(212,5,17,.3);font-size:15px;padding:14px" onclick="cScan()">📷 สแกน QR ใบงาน</button>
+          <div style="font-size:10px;color:var(--muted);margin-top:16px;opacity:.65;letter-spacing:.5px">DHL eCommerce Solution Thailand</div>
+        </div>
+      </div>`;
+  }else if(s==='form'){
+    document.getElementById('c-loc').textContent='HUB';
+    el.innerHTML=`<div class="tb"><div class="tt">กรอกข้อมูลก่อนเข้า HUB</div><div class="st">ระบบจะสร้าง QR (ผูกใบงาน) ยื่นให้จุด 1</div></div>
+      <div class="bd">
+        <div class="qissue" style="background:var(--okbg);border-color:var(--ok);color:var(--ok);margin-bottom:2px">✓ ใบงาน Depot: <b style="font-family:monospace;font-size:10px;word-break:break-all">${cDepotCode}</b></div>
+        <div class="fld"><span class="lb">ชื่อจริง</span><input class="inp2" value="${cName}" oninput="cName=this.value"></div>
+        <div class="fld"><span class="lb">ทะเบียนรถ</span><input class="inp2" value="${cPlate}" oninput="cPlate=this.value"></div>
+        <div class="fld"><span class="lb">เบอร์มือถือ (ใช้รับแจ้งเตือน + ดูคิว real-time)</span><input class="inp2" value="${cPhone}" oninput="cPhone=this.value"></div>
+        <div class="hint" style="margin-top:2px">ประเภทรถ/พัสดุ เจ้าหน้าที่จุด 1 จะเป็นผู้เลือกจากรถจริง</div>
+        <button class="go" style="margin-top:auto" onclick="cGo('qr')">สร้าง QR เข้าระบบ →</button>
+      </div>`;
+  }else if(s==='qr'){
+    document.getElementById('c-loc').textContent='HUB';
+    el.innerHTML=`<div class="tb"><div class="tt">QR เข้าระบบ</div><div class="st">ยื่นให้จุด 1 สแกน — ผูกใบงานแล้ว</div></div>
+      <div class="bd" style="align-items:center;justify-content:center;text-align:center">
+        <div style="background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:4px;display:flex;justify-content:center" id="c-qr"></div>
+        <div style="font-weight:800;font-size:15px;margin-top:12px">${cName} · ${cPlate}</div>
+        <div style="font-size:12px;color:var(--muted)">${cPhone}</div>
+        <div style="font-size:10.5px;color:var(--muted);margin-top:8px;font-family:var(--fn);letter-spacing:.5px;word-break:break-all">ค่าใน QR: WO|${cPlate}|${cPhone}|${cDepotCode}</div>
+        <div class="hint" style="margin-top:10px">ยื่น <b>QR นี้</b> ให้จุด 1 สแกน — ผูกใบงาน Depot มาแล้ว สแกนครั้งเดียวพอ</div>
+        <button class="go gh" style="margin-top:auto" onclick="cGo('registered')">▶ จำลอง: จุด 1 สแกน + ลงทะเบียน</button>
+      </div>`;
+    renderCQR();
+  }else if(s==='registered'){
+    document.getElementById('c-loc').textContent='📍 ลงทะเบียนแล้ว';
+    el.innerHTML=`<div class="tb"><div class="tt">ลงทะเบียนแล้ว ✓</div><div class="st">ขับไปจุดที่ 2 (Gate) เพื่อรับคิว</div></div>
+      <div class="bd">
+        <div class="okcard"><div class="ico">✓</div><div class="t">ลงทะเบียนสำเร็จ</div><div class="s">รับคิวที่จุด 2 (Gate)</div></div>
+        <div class="pg" style="margin-top:13px">${cProg()}</div>
+        ${cFFP?'<div class="qissue" style="margin-top:11px;background:#fff0ee;border-color:#ffc9c5;color:var(--accent2)">🧊 <b>FFP ของสด</b> — จะถูกดันขึ้นหน้าคิว Normal</div>':''}
+        <div class="et" style="margin-top:13px">งานของคุณ <b>${cJob.length} จุด</b> · ขับเข้าจุด 2 ได้เลย</div>
+        <button class="go" style="margin-top:auto" onclick="cIssue()">▶ จำลอง: จุด 2 ออกคิว →</button>
+      </div>`;
+  }else if(s==='queue'){
+    const k=cJob[cIdx];
+    el.innerHTML=`<div class="tb"><div class="tt">${cPlate} · งาน ${cJob.length} จุด</div><div class="st">รอเรียกเข้าลงของ</div></div>
+      <div class="bd">
+        <div class="qb"><span class="ql">คิวของคุณ</span><span class="qd">${DN[k]}${k==='normal'&&cFFP?' · ของสด ⚡':''}</span><span class="qn">${cTickets[cIdx]}</span><span class="qp">${cName} · ${cPlate}</span></div>
+        <div class="pg">${cProg()}</div>
+        <div style="display:flex;justify-content:center;margin:12px 0 4px">
+          <div style="position:relative;width:104px;height:104px">
+            <svg width="104" height="104" viewBox="0 0 104 104">
+              <circle cx="52" cy="52" r="44" fill="none" stroke="var(--line)" stroke-width="9"/>
+              <circle cx="52" cy="52" r="44" fill="none" stroke="var(--accent)" stroke-width="9" stroke-linecap="round" stroke-dasharray="276" stroke-dashoffset="173" transform="rotate(-90 52 52)"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+              <div style="font-size:26px;font-weight:800;color:var(--text);line-height:1">3</div>
+              <div style="font-size:9.5px;color:var(--muted)">คันก่อนคุณ</div>
+            </div>
+          </div>
+        </div>
+        <div class="r3"><div><b class="num">9</b><span>ลำดับ</span></div><div><b class="num">3:20</b><span>รอแล้ว</span></div><div><b class="num">~6</b><span>นาที</span></div></div>
+        <div class="et">⏱️ ระบบเลือกจุดคิวสั้นสุดให้ · จะแจ้งเตือนก่อนถึงคิว</div>
+        <div style="border-top:1px dashed var(--line);margin-top:13px;padding-top:12px">
+          <div style="display:flex;align-items:center;gap:9px;background:var(--okbg);border-radius:10px;padding:9px 11px;margin-bottom:9px">
+            <span style="font-size:18px">🏆</span>
+            <div style="flex:1"><div style="font-size:10px;color:var(--ok);font-weight:800">แต้มสะสมวันนี้</div><div style="font-size:15px;font-weight:800;color:var(--ok)">${cPoints} แต้ม</div></div>
+            <span style="font-size:9.5px;color:var(--ok);text-align:right;line-height:1.3">มาตรงเวลา<br>+ลงของไว</span>
+          </div>
+          ${cQz.open? cQzBox() : `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <button onclick="cGameStart()" style="background:#fffbea;border:1px solid var(--accent);border-radius:10px;padding:10px;text-align:left;cursor:pointer;font-family:var(--fb)"><div style="font-size:17px">📦</div><div style="font-size:12px;font-weight:800;color:#946c00;margin-top:2px">เกมจับพัสดุ</div><div style="font-size:9.5px;color:#a98c3a">แตะให้ทันใน 8 วิ</div></button>
+            <button onclick="cQzStart()" style="background:#eaf3fb;border:1px solid #b5d4f4;border-radius:10px;padding:10px;text-align:left;cursor:pointer;font-family:var(--fb)"><div style="font-size:17px">🧠</div><div style="font-size:12px;font-weight:800;color:#185fa5;margin-top:2px">แบบทดสอบ</div><div style="font-size:9.5px;color:#5b8cc0">ความปลอดภัย +แต้ม</div></button>
+          </div>`}
+          <div id="cgame-box" style="margin-top:9px"></div>
+        </div>
+        <button class="go gh" style="margin-top:13px" onclick="cGo('called')">▶ จำลอง: Staff เรียกคิว</button>
+      </div>`;
+  }else if(s==='called'){
+    const k=cJob[cIdx];
+    document.getElementById('c-loc').textContent='● ถึงคิว';
+    el.innerHTML=`<div class="tb"><div class="tt">${cPlate}</div><div class="st">เรียกเข้าลงของแล้ว</div></div>
+      <div class="bd">
+        <div class="cban">🚛 ถึงคิวคุณแล้ว!<span class="d">${DN[k]} · ${BAYS[k]}</span></div>
+        <div class="pg" style="margin-top:13px">${cProg()}</div>
+        <div class="et" style="margin-top:13px">นำรถเข้า <b>${BAYS[k]}</b> ทันที<br>เสร็จแล้วระบบส่งคุณไปจุดถัดไปอัตโนมัติ</div>
+        <button class="go" style="margin-top:auto" onclick="cNext()">✓ ลงของเสร็จ${cIdx<cJob.length-1?' → จุดถัดไป':''}</button>
+      </div>`;
+  }else if(s==='done'){
+    document.getElementById('c-loc').textContent='✓ เสร็จ';
+    el.innerHTML=`<div class="tb"><div class="tt">${cPlate}</div><div class="st">เสร็จสมบูรณ์</div></div>
+      <div class="bd">
+        <div class="doneico">✓</div>
+        <div class="qb"><span class="qp" style="font-size:14px">ลงของครบทุกจุดแล้ว</span></div>
+        <div class="pg" style="margin-top:10px">${cJob.map(k=>`<i class="done">${DN[k]}</i>`).join('')}</div>
+        <div class="et" style="margin-top:13px">ขับออกจาก HUB ได้เลย · ขอบคุณครับ</div>
+        <button class="go" style="margin-top:auto" onclick="cFFP=false;cGo('scan')">↺ เริ่มคันใหม่</button>
+      </div>`;
+  }
+}
+function cNext(){ cIdx++; if(cIdx>=cJob.length) cGo('done'); else { document.getElementById('c-loc').textContent='📍 อยู่ในพื้นที่ HUB'; cGo('queue'); } }
+
+/* ===== POINT 1 · Check-in (เลือกประเภท + FFP) ===== */
+let p1Sel=new Set(['normal','oversize','return']);
+function p1Chips(){return [...Object.keys(DN)].map(k=>{
+  const locked=(k==='normal'&&cFFP);
+  return `<span class="chip ${p1Sel.has(k)?'on':''} ${locked?'lock':''}" onclick="${locked?'':`p1Tog('${k}')`}">${DN[k]}${locked?' 🔒':''}</span>`;
+}).join('')}
+function p1Tog(k){p1Sel.has(k)?p1Sel.delete(k):p1Sel.add(k);p1Render();}
+function p1FFP(){ cFFP=!cFFP; if(cFFP) p1Sel.add('normal'); p1Render(); }
+function p1Done(){
+  cJob=[...Object.keys(DN)].filter(k=>p1Sel.has(k)); cFFP=cFFP&&p1Sel.has('normal');
+  document.getElementById('p1-body').innerHTML=`
+    <div class="okcard"><div class="ico">✓</div><div class="t">ลงทะเบียนแล้ว · ${cPlate}</div><div class="s">บันทึกเข้าหลังบ้าน — รับคิวที่จุด 2</div></div>
+    <div class="matched"><div class="hl">ใบงานที่สร้าง (QR เรา + Depot ผูกแล้ว)</div>
+      <div class="row"><span>คนขับ</span><b>${cName}</b></div>
+      <div class="row"><span>เบอร์โทร</span><b>${cPhone}</b></div>
+      <div class="row"><span>รหัส Depot</span><b style="font-family:monospace;font-size:10.5px">${cDepotCode}</b></div>
+      <div class="row"><span>ประเภทรถ</span><b>${cTruckType}</b></div>
+      <div class="row"><span>จำนวนพัสดุ</span><b>${cParcelQty||'-'} ชิ้น</b></div>
+      <div class="row"><span>ภาพรถ</span><b style="color:${cPhoto1?'var(--ok)':'var(--bad)'}">${cPhoto1?'✓ ถ่ายแล้ว':'✗ ยังไม่ถ่าย'}</b></div>
+      <div class="row"><span>ประเภทพัสดุ</span><b>${cJob.map(k=>DN[k]).join(', ')}</b></div>
+      ${cFFP?'<div class="row"><span>ธงพิเศษ</span><b style="color:var(--accent2)">🧊 FFP ของสด ⚡</b></div>':''}
+      <div class="row"><span>สถานะ</span><b>รับคิวที่จุด 2</b></div></div>
+    <div class="et" style="margin-top:4px">คนขับได้รับจอยืนยัน → ขับไปจุด 2 (Gate)</div>
+    <button class="go" style="margin-top:auto" onclick="p1Step=0;p1Page=1;p1Render()">↺ คันถัดไป</button>`;
+}
+function p1Scan(n){ p1Step=n; if(isMobile()) p1Page=2; p1Render(); }
+function p1SetPage(n){ p1Page=n; p1Render(); }
+function p1Confirm(){
+  const sum=`
+    <div class="row"><span>คนขับ</span><b>${cName}</b></div>
+    <div class="row"><span>ทะเบียน</span><b>${cPlate}</b></div>
+    <div class="row"><span>เบอร์</span><b>${cPhone}</b></div>
+    <div class="row"><span>รหัส Depot</span><b style="font-family:monospace;font-size:10px">${cDepotCode}</b></div>
+    <div class="row"><span>ประเภทรถ</span><b>${cTruckType}</b></div>
+    <div class="row"><span>จำนวนพัสดุ</span><b>${cParcelQty||'-'} ชิ้น</b></div>
+    <div class="row"><span>ภาพรถ</span><b style="color:${cPhoto1?'var(--ok)':'var(--bad)'}">${cPhoto1?'✓ ถ่ายแล้ว':'✗ ยังไม่ถ่าย'}</b></div>
+    <div class="row"><span>พัสดุ</span><b>${[...Object.keys(DN)].filter(k=>p1Sel.has(k)).map(k=>DN[k]).join(', ')}${cFFP?' + ของสด ⚡':''}</b></div>${cImportant?`<div class="row"><span>พัสดุสำคัญ</span><b style="color:var(--accent2)">⭐ ${cImportant}</b></div>`:''}`;
+  showConfirm('ยืนยันใบงาน Check-in','ตรวจสอบให้ครบก่อนบันทึก',sum,'✓ ยืนยัน · ลงทะเบียน',p1Done);
+}
+function p1Render(){
+  const s1=p1Step>=1, s2=p1Step>=2;
+  document.getElementById('p1-body').innerHTML=`
+   <div class="paged page${p1Page}" style="display:flex;flex-direction:column;gap:11px;flex:1">
+    <div class="pg pg-a">
+      <div class="fld" style="margin:0"><span class="lb">สแกน QR เข้าระบบ (จากแอปคนขับ)</span>
+        <div class="scan2">
+          <div class="scanrow ${s1?'ok':''}"><span class="si">${s1?'✓':'📷'}</span>
+            <div class="sx"><div class="st2">QR เข้าระบบ (แอปเรา)</div><div class="ss2">${s1?cName+' · '+cPlate+' · '+cPhone:'ดึง ชื่อ/ทะเบียน/เบอร์ + ใบงาน Depot'}</div></div>
+            ${s1?'':'<button class="sb" onclick="p1Scan(1)">📷 สแกน</button>'}</div>
+        </div></div>
+      ${s1?`<div class="qissue" style="background:var(--okbg);border-color:var(--ok);color:var(--ok)">🔗 ผูกใบงาน Depot มาในตัวแล้ว: <b style="font-family:monospace;font-size:10px;word-break:break-all">${cDepotCode}</b></div>
+      <button class="pgnext mobile-only" onclick="p1SetPage(2)">กรอกข้อมูลพัสดุต่อ →</button>`:''}
+    </div>
+    <div class="pg pg-b">
+      ${s1?`
+      <button class="pgback mobile-only" onclick="p1SetPage(1)">← กลับไปสแกน</button>
+      <div class="rowf">
+        <div class="fld"><span class="lb">ประเภทรถ (พัสดุมาจากไหน)</span>
+          <select class="inp2" onchange="cTruckType=this.value">
+            <option ${cTruckType==='Depot'?'selected':''}>Depot</option>
+            <option ${cTruckType==='TR'?'selected':''}>TR</option>
+          </select></div>
+        <div class="fld"><span class="lb">จำนวนพัสดุ (ชิ้น) · ใช้คำนวณ PPH</span><input class="inp2" type="number" inputmode="numeric" placeholder="เช่น 250" value="${cParcelQty}" oninput="cParcelQty=this.value"></div>
+      </div>
+      <div class="fld"><span class="lb">ถ่ายภาพรถที่มา (ยืนยันความถูกต้อง · กันโกง)</span>
+        <label class="photo ${cPhoto1?'has':''}">
+          ${cPhoto1?`<img src="${cPhoto1}"><div class="ph-t">✓ ถ่ายแล้ว — แตะเพื่อถ่ายใหม่</div>`:'<div class="ph-ico">📸</div><div class="ph-t">แตะเพื่อถ่าย/อัปโหลดภาพรถ</div>'}
+          <input type="file" accept="image/*" capture="environment" style="display:none" onchange="pPhoto(this,1)"></label></div>
+      <div class="fld"><span class="lb">ประเภทพัสดุ (เลือกได้หลายอย่าง)</span><div class="chips">${p1Chips()}</div></div>
+      <div class="ffp-tog ${cFFP?'on':''}" onclick="p1FFP()"><div><div class="lt">🧊 FFP — Fresh Food Product</div><div class="ls">ติ๊กแล้วล็อก Normal อัตโนมัติ + ธงของสด ⚡</div></div><div class="sw"></div></div>
+      <div class="fld"><span class="lb">พัสดุสำคัญ (ถ้ามี — ระบุชื่อร้าน/ลูกค้า)</span><input style="width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:11px;font-size:14px;font-family:var(--fb);box-sizing:border-box" placeholder="เช่น Shopee Mall, ร้าน ABC ..." value="${cImportant}" oninput="cImportant=this.value"></div>
+      <button class="go" style="margin-top:auto" ${p1Sel.size?'':'disabled'} onclick="p1Confirm()">✓ ลงทะเบียน · รับคิวจุดที่ 2 →</button>
+      `:'<div class="et" style="margin-top:auto">สแกน QR เข้าระบบก่อน เพื่อกรอกข้อมูลใบงาน</div>'}
+    </div>
+   </div>`;
+}
+
+/* ===== POINT 2 · Gate (ออกคิว) ===== */
+function p2Issue(){
+  const decks=cJob.map(k=>({k,no:DP[k]+'-'+String(40+Math.floor(Math.random()*50)).padStart(3,'0')}));
+  // เชื่อมเข้าหน้าจัดคิว (จุด 3) — คันใหม่เข้าคิวรอทันที
+  decks.forEach(d=>{ const col=P3.find(c=>c.c===DP[d.k]);
+    if(col) col.q.push({n:d.no,pl:cPlate,vn:'สปีด เอ็กซ์เพรส',ph:cPhone,dr:cName,tt:cTruckType,w:'0:00',prio:(cFFP&&d.k==='normal'),ffp:(cFFP&&d.k==='normal'),imp:cImportant,t:Date.now()}); });
+  p3Render();
+  dayIn++; mgKpiRender();
+  document.getElementById('p2-body').innerHTML=`
+    <div class="okcard"><div class="ico">✓</div><div class="t">เข้าลานจอด · ออกคิวแล้ว</div><div class="s">เลขคิวผูก timestamp server · เข้าคิวจุด 3 แล้ว</div></div>
+    ${decks.map(d=>`<div class="qbig"><span class="l">${DN[d.k]}${d.k==='normal'&&cFFP?' · ของสด ⚡':''}</span><span class="n">${d.no}</span></div>`).join('<div style="border-top:1px dashed var(--line)"></div>')}
+    <div class="et">รถเข้ารอในลานจอด · ติดตามต่อที่จุด 3</div>
+    <button class="go" style="margin-top:auto" onclick="p2Scanned=false;p2Page=1;p2Render()">↺ คันถัดไป</button>`;
+}
+function p2Scan(){ p2Scanned=true; if(isMobile()) p2Page=2; p2Render(); }
+function p2SetPage(n){ p2Page=n; p2Render(); }
+function p2Confirm(){
+  const sum=`
+    <div class="row"><span>ทะเบียน</span><b>6พล 4471</b></div>
+    <div class="row"><span>เบอร์โทร</span><b>${cPhone}</b></div>
+    <div class="row"><span>ประเภทรถ</span><b>${cTruckType}</b></div>
+    <div class="row"><span>พัสดุ</span><b>${cJob.map(k=>DN[k]).join(', ')}${cFFP?' + ของสด ⚡':''}</b></div>
+    <div class="row"><span>ภาพ Gate</span><b style="color:${cPhoto2?'var(--ok)':'var(--bad)'}">${cPhoto2?'✓ ถ่ายแล้ว':'✗ ยังไม่ถ่าย'}</b></div>`;
+  showConfirm('ยืนยันออกคิว','คิวเริ่มนับที่จุดนี้ · ผูก timestamp',sum,'🚦 ยืนยัน · ออกคิว',p2Issue);
+}
+function p2Render(){
+  const sc=p2Scanned;
+  document.getElementById('p2-body').innerHTML=`
+   <div class="paged page${p2Page}" style="display:flex;flex-direction:column;gap:11px;flex:1">
+    <div class="pg pg-a">
+      <div class="scanbox" style="border-color:var(--warn);background:rgba(255,176,32,.08)"><div class="ico">📷</div><div class="t">สแกน QR เดิมซ้ำ</div><div class="s">จับคู่ใบงานจากจุด 1 อัตโนมัติ</div></div>
+      ${sc?`<div class="matched"><div class="hl" style="color:var(--warn)">✓ จับคู่ใบงานแล้ว (จากจุด 1)</div>
+        <div class="row"><span>ทะเบียน</span><b>6พล 4471</b></div>
+        <div class="row"><span>Vendor</span><b>บจก. สปีด เอ็กซ์เพรส</b></div>
+        <div class="row"><span>เบอร์โทร</span><b>${cPhone}</b></div>
+        <div class="row"><span>ประเภทรถ</span><b>${cTruckType}</b></div>
+        <div class="row"><span>ประเภทพัสดุ</span><b>${cJob.map(k=>DN[k]).join(', ')}${cFFP?' + ของสด ⚡':''}</b></div></div>
+        <button class="pgnext mobile-only" style="background:var(--warn);color:#3a2600" onclick="p2SetPage(2)">ยืนยัน + ถ่ายภาพต่อ →</button>`
+      :`<button class="go" style="margin-top:8px;background:var(--warn);color:#3a2600" onclick="p2Scan()">📷 สแกนยืนยันหน้างาน</button>`}
+    </div>
+    <div class="pg pg-b">
+      ${sc?`
+      <button class="pgback mobile-only" onclick="p2SetPage(1)">← กลับไปสแกน</button>
+      <div class="matched"><div class="hl" style="color:var(--warn)">ใบงานที่จับคู่</div>
+        <div class="row"><span>ทะเบียน · เบอร์</span><b>6พล 4471 · ${cPhone}</b></div>
+        <div class="row"><span>ประเภทรถ</span><b>${cTruckType}</b></div></div>
+      <div class="fld" style="margin:0"><span class="lb">ถ่ายภาพยืนยันอีกครั้ง (ที่ Gate)</span>
+        <label class="photo ${cPhoto2?'has':''}">
+          ${cPhoto2?`<img src="${cPhoto2}"><div class="ph-t">✓ ถ่ายแล้ว — แตะเพื่อถ่ายใหม่</div>`:'<div class="ph-ico">📸</div><div class="ph-t">แตะเพื่อถ่ายภาพรถที่ Gate</div>'}
+          <input type="file" accept="image/*" capture="environment" style="display:none" onchange="pPhoto(this,2)"></label></div>
+      <div class="qissue">🔒 กด "เข้าลานจอด" เพื่อ <b>ออกเลขคิว</b> — คิวเริ่มนับที่จุดนี้เท่านั้น</div>
+      <button class="go" style="margin-top:auto;background:var(--warn);color:#3a2600" onclick="p2Confirm()">🚦 เข้าลานจอด · ออกคิว →</button>
+      `:'<div class="et" style="margin-top:auto">สแกนยืนยันก่อน เพื่อจับคู่ใบงาน</div>'}
+    </div>
+   </div>`;
+}
+
+/* ===== POINT 3 · จัดคิวทุก Deck + popup โทร ===== */
+const P3=[
+  {d:'Normal',c:'N',q:[{n:'N-044',pl:'8รท 1200',vn:'สปีด เอ็กซ์เพรส',ph:'081-200-1200',dr:'มานพ ก.',tt:'Depot',status:'entered',calledAt:Date.now()-510000},{n:'N-045',pl:'6พล 4471',vn:'เคอรี่',ph:'081-444-4471',dr:'สมศักดิ์ ก.',tt:'Depot',status:'entered',calledAt:Date.now()-820000},{n:'N-046',pl:'1กข 1875',vn:'สปีด เอ็กซ์เพรส',ph:'081-234-1875',dr:'อนุชา ม.',tt:'Depot',w:'1:10',prio:true,ffp:true},{n:'N-047',pl:'7นพ 3716',vn:'เคอรี่',ph:'089-555-3716',dr:'วิชัย ส.',tt:'TR',w:'2:40'},{n:'N-048',pl:'2มค 4506',vn:'แฟลช',ph:'062-880-4506',dr:'ศักดา ป.',tt:'Depot',w:'3:55'}]},
+  {d:'Oversize',c:'O',q:[{n:'O-013',pl:'9ฮก 7898',vn:'นิ่มซี่เส็ง',ph:'084-770-7898',dr:'บุญมา ท.',tt:'TR',w:'0:50'},{n:'O-014',pl:'3บล 2898',vn:'สปีด',ph:'081-220-2898',dr:'ธนา ว.',tt:'TR',w:'6:30',status:'called',calledAt:Date.now()-390000}]},
+  {d:'B2B',c:'B',q:[{n:'B-002',pl:'4คง 3697',vn:'ลาลามูฟ',ph:'063-441-3697',dr:'สุรชัย ก.',tt:'Depot',w:'1:25'}]},
+  {d:'Return',c:'R',q:[{n:'R-005',pl:'2มค 7256',vn:'เคอรี่',ph:'088-120-7256',dr:'ประยุทธ์ น.',tt:'TR',w:'2:05'}]},
+];
+P3.sort((a,b)=>(a.d==='B2B'?-1:b.d==='B2B'?1:0)); // มติที่ประชุม: คิวว่างพร้อมกัน → B2B ลำดับแรกเสมอ
+let p3Cur=null, p3Filter='all', p3View='active';
+function p3SetFilter(d){ p3Filter=d; p3Render(); }
+function p3SetView(v){ p3View=v; p3Render(); }
+function deckDoneToP3(tk){ P3.forEach(col=>col.q=col.q.filter(t=>t.n!==tk)); p3Render(); }
+function p3Dur(t){ const s=Math.max(0,Math.floor((Date.now()-t.calledAt)/1000)); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function p3Late(t){ return t.calledAt && (Date.now()-t.calledAt)>180000; }
+function deckCalledToP3(tk,pl){
+  let found=null; P3.forEach(col=>col.q.forEach(t=>{ if(t.n===tk)found=t; }));
+  if(found){ found.status='called'; found.calledAt=Date.now(); }
+  else { const nc=P3.find(c=>c.d==='Normal'); if(nc) nc.q.push({n:tk,pl:pl||'-',vn:'—',ph:'081-000-0000',dr:'คนขับ '+tk,tt:'Depot',w:'0:00',status:'called',calledAt:Date.now()}); }
+  p3Render();
+}
+function deckEnteredToP3(tk){ P3.forEach(col=>col.q.forEach(t=>{ if(t.n===tk){t.status='entered';} })); p3Render(); if(p3Cur) p3Open(p3Cur.ci,p3Cur.ti); }
+function p3Render(){
+  const tb=document.getElementById('p3-tabs');
+  let actN=0,doneN=0; P3.forEach(c=>c.q.forEach(t=>{ t.status==='entered'?doneN++:actN++; }));
+  if(tb) tb.innerHTML=`
+    <button class="p3t ${p3View==='active'?'on':''}" onclick="p3SetView('active')">กำลังดำเนินการ<b>${actN}</b></button>
+    <button class="p3t done ${p3View==='done'?'on':''}" onclick="p3SetView('done')">✓ เข้าแล้ว<b>${doneN}</b></button>`;
+  const inView = t => p3View==='done' ? t.status==='entered' : t.status!=='entered';
+  const fb=document.getElementById('p3-filter');
+  if(fb){ const opts=['all',...P3.map(c=>c.d)];
+    fb.innerHTML=opts.map(d=>{ const cnt=(d==='all'?P3:P3.filter(c=>c.d===d)).reduce((a,c)=>a+c.q.filter(inView).length,0);
+      return `<button class="p3f ${p3Filter===d?'on':''}" onclick="p3SetFilter('${d}')">${d==='all'?'ทุก Deck':d}<b>${cnt}</b></button>`; }).join('');
+  }
+  const cols=p3Filter==='all'?P3:P3.filter(c=>c.d===p3Filter);
+  document.getElementById('p3-grid').innerHTML=cols.map((col)=>{ const ci=P3.indexOf(col);
+    const items=col.q.map((t,ti)=>({t,ti})).filter(x=>inView(x.t));
+    return `<div class="p3-col"><h4>${col.d}${col.d==='B2B'?' <span style="background:var(--accent2);color:#fff;font-size:9px;font-weight:800;padding:2px 7px;border-radius:10px;letter-spacing:.3px;vertical-align:middle">⭐ ลำดับแรก</span>':''} <span class="ct">${items.length}</span></h4>
+      ${items.length?items.map(({t,ti})=>{
+        const ent=t.status==='entered', cal=t.status==='called', late=cal&&p3Late(t);
+        const longt=ent&&t.calledAt&&(Date.now()-t.calledAt)>720000;
+        const cls=ent?(longt?'longt':'entered'):late?'alert':cal?'called':t.jump?'alert':t.prio?'prio':'';
+        let badge;
+        if(ent&&longt) badge='<span class="flag long">⚠ นาน '+p3Dur(t)+'</span>';
+        else if(ent) badge='<span class="flag" style="background:var(--ok)">✓ เข้า '+p3Dur(t)+'</span>';
+        else if(late) badge='<span class="flag">🔴 ไม่เข้า '+p3Dur(t)+'</span>';
+        else if(cal) badge='<span class="flag warn">🔔 เรียกแล้ว '+p3Dur(t)+'</span>';
+        else if(t.jump) badge='<span class="flag">⚡ แทรก</span>';
+        else badge='<span class="w">'+t.w+'</span>';
+        return `<div class="qt ${cls}" onclick="p3Open(${ci},${ti})"><span class="no">${t.n}</span><span class="pl">${t.pl}${t.ffp?' ⚡':''}</span>${badge}</div>`;
+      }).join(''):'<div class="p3-empty" style="text-align:center;padding:22px 8px"><div style="font-size:30px;opacity:.5">'+(p3View==='done'?'📭':'☕')+'</div><div style="margin-top:6px;font-weight:700;color:var(--text)">'+(p3View==='done'?'ยังไม่มีรถเข้า Deck':'ไม่มีคิวรอ')+'</div><div style="font-size:10.5px;color:var(--muted);margin-top:2px">'+(p3View==='done'?'รถที่เข้าแล้วจะแสดงที่นี่':'คิวว่าง · รอรถเข้าจุด 2')+'</div></div>'}
+    </div>`; }).join('');
+}
+function p3Open(ci,ti){
+  p3Cur={ci,ti};
+  const t=P3[ci].q[ti], col=P3[ci];
+  const ent=t.status==='entered', cal=t.status==='called', late=cal&&p3Late(t);
+  const longt=ent&&t.calledAt&&(Date.now()-t.calledAt)>720000;
+  document.getElementById('p3-card').innerHTML=`
+    <div style="display:flex;align-items:center;gap:12px"><div class="cm-tk">${t.n}</div><div><div style="font-weight:800;font-size:15px">${t.pl}</div><div style="font-size:12px;color:var(--muted)">${col.d}${t.ffp?' · ของสด ⚡':''}${t.imp?` · <span style="color:var(--accent2);font-weight:700">⭐ ${t.imp}</span>`:''}</div></div></div>
+    <div style="margin-top:14px">
+      <div class="row"><span>คนขับ</span><b>${t.dr}</b></div>
+      <div class="row"><span>Vendor</span><b>${t.vn}</b></div>
+      <div class="row"><span>เบอร์</span><b>${t.ph}</b></div>
+      <div class="row"><span>ประเภทรถ</span><b>${t.tt}</b></div>
+      <div class="row"><span>${ent?'เวลารวม (เดินต่อ)':cal?'เรียกแล้ว':'รอแล้ว'}</span><b>${(ent||cal)?p3Dur(t):t.w} นาที</b></div></div>
+    ${ent?(longt?'<div class="cm-warn">⚠️ เข้าแล้วแต่ใช้เวลานาน '+p3Dur(t)+' — PPH ต่ำผิดปกติ · ตรวจว่ารถเข้าจริงไหม</div>':'<div class="cm-warn" style="background:var(--okbg);border-color:var(--ok);color:var(--ok)">✓ รถเข้า Deck แล้ว — เวลายังเดินต่อเพื่อคำนวณ PPH</div>')
+      :late?'<div class="cm-warn">⚠️ เรียกแล้วรถยังไม่เข้า Deck '+p3Dur(t)+' — โทรตามด่วน</div>'
+      :cal?'<div class="cm-warn" style="background:#fff7e6;border-color:#ffe0a3;color:#8a5a00">🔔 Deck เรียกแล้ว '+p3Dur(t)+' · กำลังรอรถเข้า (เกิน 3 นาทีจะเตือนแดง)</div>':''}
+    <div class="cm-act"><button class="cm-call" onclick="showToast('📞 กำลังโทรหา ${t.dr} · ${t.ph}','info');p3Close()">📞 โทรหาคนขับ</button><button class="cm-x" onclick="p3Close()">ปิด</button></div>`;
+  document.getElementById('p3-modal').classList.add('on');
+}
+function p3Close(){p3Cur=null;document.getElementById('p3-modal').classList.remove('on');}
+
+/* ===== STAFF demo (Deck Normal) ===== */
+let sQueue=[], sBays=[], sSeq=46, sJump=null;
+function syncP3(tk,t){ P3.forEach(c=>c.q.forEach(x=>{ if(x.n===tk){x.status='entered';x.calledAt=t;} })); }
+function sInit(){
+  sBays=[]; for(let i=7;i<=19;i++) sBays.push({name:'Bay '+i,busy:false,tk:null,pl:null,t:0,confirmed:false});
+  const now=Date.now();
+  // 2 คันกำลังลงของ (เข้าแล้ว) — เวลาตรงกับหน้าจัดคิว
+  sBays[0]={name:'Bay 7',busy:true,confirmed:true,tk:'N-044',pl:'8รท 1200',t:now-150000};
+  sBays[5]={name:'Bay 12',busy:true,confirmed:true,tk:'N-045',pl:'6พล 4471',t:now-90000};
+  syncP3('N-044',sBays[0].t); syncP3('N-045',sBays[5].t);
+  const pls=['1กข 1875','7นพ 3716','2มค 4506','3บล 2898','3บล 4993','9ฮก 7898'];
+  sQueue=pls.map((p,i)=>({tk:'N-0'+(46+i),pl:p,prio:i===3,t:Date.now()-(pls.length-i)*40000}));
+}
+function sCall(){
+  const bay=sBays.find(b=>!b.busy); if(!bay||!sQueue.length) return;
+  const q=sQueue.shift();
+  bay.busy=true; bay.confirmed=false; bay.tk=q.tk; bay.pl=q.pl; bay.t=Date.now();
+  sRender(); deckCalledToP3(q.tk,q.pl); if(isMobile()) sSetPage(2);
+}
+function sSetPage(n){ sPage=n; const t=document.getElementById('s-tbody'); if(t){t.classList.toggle('page1',n===1);t.classList.toggle('page2',n===2);} }
+function sFinConfirm(name){ showConfirm('ยืนยันลงของเสร็จ?','Bay '+name+' · กดแล้วปิดงานคันนี้ ปล่อยช่องว่าง','','✓ ยืนยัน · เสร็จ',function(){sFin(name);}); }
+function sConfirm(name){ const b=sBays.find(x=>x.name===name); if(b){b.confirmed=true;b.t=Date.now();deckEnteredToP3(b.tk);showToast('✓ '+b.tk+' เข้า Bay '+name,'ok');} sRender(); }
+function sFin(name){ const b=sBays.find(x=>x.name===name); if(b){if(b.tk)deckDoneToP3(b.tk);showToast('✓ '+name+' ลงของเสร็จ · ปล่อยช่อง','ok');b.busy=false;b.confirmed=false;b.tk=null;b.pl=null;} sRender(); }
+function sRender(){
+  const free=sBays.some(b=>!b.busy), busy=sBays.filter(b=>b.busy).length;
+  document.getElementById('s-qc').textContent=sQueue.length;
+  document.getElementById('s-bc').textContent=busy+'/13';
+  document.getElementById('s-call').disabled=(!free||!sQueue.length);
+  document.getElementById('s-call').textContent='เรียกคิวถัดไป'+(sQueue.length?' ('+sQueue[0].tk+')':'');
+  const jb = sJump? `<div class="qissue" style="background:#fff0ef;border-color:#ffc9c5;color:var(--bad);margin-bottom:7px">🔔 <b>คิวแทรก ${sJump.tk}</b> โดย ${sJump.by} · ${sJump.reason} — เด้งขึ้นหัวคิว</div>`:'';
+  document.getElementById('s-queue').innerHTML = jb + (sQueue.length? sQueue.map(q=>{
+    const w=Math.round((Date.now()-q.t)/1000);
+    return `<div class="qm" ${q.jump?'style="border-color:#e2363688;background:#e2363618"':q.prio?'style="border-color:#ff5a5288;background:#ff5a5215"':''}><span class="no">${q.tk}</span><span class="pl">${q.pl}${q.jump?' <b style="color:#e23636">⚡แทรก</b>':q.prio?' ⚡':''}</span><span class="w">${q.jump?'แทรก':w+' วิ'}</span></div>`;
+  }).join('') : '<div style="text-align:center;color:var(--muted);font-size:12px;padding:18px 4px"><div style="font-size:26px;opacity:.5">☕</div><div style="margin-top:5px;font-weight:700">ไม่มีคิวรอ</div><div style="font-size:10px;margin-top:1px">Deck ว่าง · พักได้</div></div>');
+  const busyB=sBays.filter(b=>b.busy), idleB=sBays.filter(b=>!b.busy);
+  document.getElementById('s-bays').innerHTML =
+    (busyB.length?`<div class="sec l"><span class="dt"></span>กำลังลงของ ${busyB.length} ช่อง</div>`+busyB.map(b=>{
+      const t=Math.round((Date.now()-b.t)/1000);
+      if(!b.confirmed) return `<div class="bay busy" style="border-color:var(--warn);background:#fff7e6;box-shadow:inset 3px 0 0 0 var(--warn)"><span class="dt" style="background:var(--warn)"></span><span class="bn" style="color:var(--warn)">${b.name}</span><span class="bt"><span class="tk">${b.tk}</span> ${b.pl} · <i style="color:var(--warn);font-style:normal;font-weight:700">🔔 รอเข้า</i></span><button class="fin" style="background:var(--warn);color:#3a2600" onclick="sConfirm('${b.name}')">✓ ยืนยันเข้า Deck</button></div>`;
+      return `<div class="bay busy"><span class="dt"></span><span class="bn">${b.name}</span><span class="bt"><span class="tk">${b.tk}</span> ${b.pl}</span><span class="tmr">${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}</span><button class="fin" onclick="sFinConfirm('${b.name}')">เสร็จ</button></div>`;
+    }).join(''):'')
+    +(idleB.length?`<div class="sec">ช่องว่าง ${idleB.length} ช่อง</div>`+idleB.slice(0,4).map(b=>`<div class="bay idle"><span class="bn">${b.name}</span><span class="bt">ว่าง</span></div>`).join(''):'');
+}
+
+/* ===== MANAGER dashboard ===== */
+const MKPI=[
+  {k:'รถในระบบ',v:'34',u:'คัน',tr:'▲ 8%',c:'up',acc:1},
+  {k:'รอเข้าคิว',v:'21',u:'คิว',tr:'▼ 12%',c:'up'},
+  {k:'กำลังลงของ',v:'7',u:'ช่อง',tr:'▲ 2',c:'flat'},
+  {k:'เข้าวันนี้',v:'412',u:'คัน',tr:'▲ 6%',c:'up'},
+  {k:'เฉลี่ยรอ',v:'4:12',u:'นาที',tr:'▼ 0:38',c:'up'},
+  {k:'Throughput',v:'58',u:'คัน/ชม.',tr:'▲ 9%',c:'up'},
+];
+const MH=['06','07','08','09','10','11','12','13','14','15','16','17','18','19','20'];
+const MA=[8,22,45,68,52,38,30,42,55,48,35,28,40,33,18];
+const MW=[1,3,7,12,9,5,4,6,10,8,5,3,6,4,2];
+const MLIVE=[{nm:'Normal',u:15,w:7,b:'2/13'},{nm:'Oversize',u:100,w:0,b:'5/5'},{nm:'B2B',u:100,w:2,b:'1/1'},{nm:'KTB',u:100,w:1,b:'1/1'},{nm:'Return',u:0,w:3,b:'0/1'}];
+const MSUM=[{nm:'Normal',in:268,w:3.2,l:1.8},{nm:'Oversize',in:48,w:8.5,l:4.2},{nm:'B2B',in:32,w:4.1,l:3.0},{nm:'KTB',in:28,w:3.8,l:2.4},{nm:'Return',in:36,w:2.5,l:1.5}];
+// เวลาเฉลี่ยแต่ละช่วง (นาที) + เป้าหมาย — วิเคราะห์คอขวด
+const MSEG=[
+  {k:'จุด 1 → จุด 2',sub:'หน้า HUB · เข้าด่าน (กันรถออกนอกเส้นทาง)',v:3.4,tgt:5},
+  {k:'รอคิว (จุด 2 → เรียก)',sub:'HUB คับแคบ · คิวสะสมในลาน',v:8.7,tgt:6},
+  {k:'เรียก → เข้า Deck',sub:'discipline ทีม Deck/คนขับ',v:2.1,tgt:3},
+  {k:'ลงของ (เข้า → เสร็จ)',sub:'เวลาลงของจริง · PPH',v:9.3,tgt:10},
+];
+const MFEED=[
+  {c:'var(--ok)',t:'9:57:02',m:'<b>6พล 4471</b> N-045 เสร็จที่ Bay 12'},
+  {c:'var(--queue)',t:'9:56:48',m:'<b>1กข 1875</b> เรียก N-046 → Bay 7'},
+  {c:'var(--info)',t:'9:56:30',m:'<b>4คง 3697</b> เข้าคิว B2B → B-002'},
+  {c:'var(--bad)',t:'9:55:11',m:'⚑ <b>3บล 2898</b> ตั้งคิวด่วน (โดย สมชาย)'},
+  {c:'var(--ok)',t:'9:54:50',m:'<b>9ฮก 7758</b> O-002 เสร็จที่ Bay 3'},
+  {c:'var(--info)',t:'9:54:12',m:'<b>2มค 7256</b> เข้าคิว Return → R-005'},
+];
+const mUcol=p=>p>=90?'var(--bad)':p>=60?'var(--warn)':'var(--ok)';
+const mWcol=w=>w<=4?'var(--ok)':w<=7?'var(--warn)':'var(--bad)';
+const mChip=w=>w<=4?'<span class="mg-chip ok">ดี</span>':w<=7?'<span class="mg-chip warn">เฝ้าระวัง</span>':'<span class="mg-chip bad">คอขวด</span>';
+
+function mPeak(){
+  const W=1080,H=330,pl=40,pr=42,pt=18,pb=40,iw=W-pl-pr,ih=H-pt-pb,n=MH.length,step=iw/n,bw=step*0.5;
+  const maxA=70,maxW=14,yA=v=>pt+ih-(v/maxA)*ih,yW=v=>pt+ih-(v/maxW)*ih,xC=i=>pl+step*i+step/2;
+  let g='';
+  for(let i=1;i<=5;i++){const v=maxA/5*i,y=yA(v);g+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="var(--line)" stroke-width="1"/><text x="${pl-7}" y="${y+4}" text-anchor="end" font-size="10" fill="var(--muted)">${Math.round(v)}</text>`;}
+  const pk=MA.indexOf(Math.max(...MA));
+  MA.forEach((v,i)=>{const x=xC(i)-bw/2,y=yA(v),h=pt+ih-y;g+=`<rect x="${x}" y="${y}" width="${bw}" height="${h}" rx="3" fill="var(--queue)" opacity="${i===pk?1:.4}"><title>${MH[i]}:00 — รถเข้า ${v} คัน</title></rect>`;});
+  g+=`<polyline points="${MW.map((v,i)=>`${xC(i)},${yW(v)}`).join(' ')}" fill="none" stroke="var(--warn)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+  MW.forEach((v,i)=>{g+=`<circle cx="${xC(i)}" cy="${yW(v)}" r="3.2" fill="var(--appsurf)" stroke="var(--warn)" stroke-width="2"><title>${MH[i]}:00 — รอเฉลี่ย ${v} นาที</title></circle>`;});
+  MH.forEach((hh,i)=>{g+=`<text x="${xC(i)}" y="${H-pb+18}" text-anchor="middle" font-size="10" fill="var(--muted)">${hh}</text>`;});
+  g+=`<text x="${xC(pk)}" y="${yA(MA[pk])-8}" text-anchor="middle" font-size="11" font-weight="700" fill="var(--queue)">พีค</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+function mSeg(){
+  const W=520,rowH=56,pt=10,pl=150,pr=64,n=MSEG.length,H=pt+n*rowH+4,iw=W-pl-pr;
+  const maxV=Math.max(...MSEG.map(s=>Math.max(s.v,s.tgt)))*1.18;
+  let g='';
+  MSEG.forEach((s,i)=>{const y=pt+i*rowH+10,bh=17,w=(s.v/maxV)*iw,tx=pl+(s.tgt/maxV)*iw;
+    const over=s.v>s.tgt,c=over?'var(--bad)':(s.v>s.tgt*0.85?'var(--warn)':'var(--ok)');
+    g+=`<text x="0" y="${y+10}" font-size="13" font-weight="700" fill="var(--text)" font-family="'Barlow Semi Condensed'">${s.k}</text>`;
+    g+=`<text x="0" y="${y+25}" font-size="9.5" fill="var(--muted)">${s.sub}</text>`;
+    g+=`<rect x="${pl}" y="${y}" width="${iw}" height="${bh}" rx="5" fill="var(--surface2)"/>`;
+    g+=`<rect x="${pl}" y="${y}" width="${w}" height="${bh}" rx="5" fill="${c}"><title>${s.k} — ${s.v} นาที (เป้า ${s.tgt})</title></rect>`;
+    g+=`<line x1="${tx}" y1="${y-4}" x2="${tx}" y2="${y+bh+4}" stroke="var(--text)" stroke-width="1.5" stroke-dasharray="2 2"/>`;
+    g+=`<text x="${pl+w+7}" y="${y+13}" font-size="13" font-weight="700" fill="${c}" font-family="'Bebas Neue'">${s.v}น.${over?' ⚠':''}</text>`;});
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+function mCmp(){
+  const W=520,rowH=46,pt=6,pl=84,pr=52,n=MSUM.length,H=pt+n*rowH+6,iw=W-pl-pr,maxW=Math.max(...MSUM.map(d=>d.w))*1.15;
+  let g='';
+  MSUM.forEach((d,i)=>{const y=pt+i*rowH+10,bh=18,w=(d.w/maxW)*iw,c=mWcol(d.w);
+    g+=`<text x="0" y="${y+bh-4}" font-size="13" font-weight="700" fill="var(--text)" font-family="'Barlow Semi Condensed'">${d.nm}</text>`;
+    g+=`<rect x="${pl}" y="${y}" width="${iw}" height="${bh}" rx="5" fill="var(--surface2)"/>`;
+    g+=`<rect x="${pl}" y="${y}" width="${w}" height="${bh}" rx="5" fill="${c}"><title>${d.nm} — รอเฉลี่ย ${d.w} นาที</title></rect>`;
+    g+=`<text x="${pl+w+8}" y="${y+bh-4}" font-size="12" font-weight="700" fill="${c}" font-family="'Bebas Neue'">${d.w} น.</text>`;});
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+let dayIn=412;
+function liveKpis(){
+  const loading=sBays.filter(b=>b.busy).length;
+  const queue=P3.reduce((a,c)=>a+c.q.filter(t=>t.status!=='entered').length,0);
+  const inSys=queue+loading;
+  return [
+    {k:'รถในระบบ',v:inSys,u:'คัน',tr:'▲ 8%',c:'up',acc:1},
+    {k:'รอเข้าคิว',v:queue,u:'คิว',tr:'▼ 12%',c:'up'},
+    {k:'กำลังลงของ',v:loading,u:'ช่อง',tr:'▲ 2',c:'flat'},
+    {k:'เข้าวันนี้',v:dayIn,u:'คัน',tr:'▲ 6%',c:'up'},
+    {k:'เฉลี่ยรอ',v:'4:12',u:'นาที',tr:'▼ 0:38',c:'up'},
+    {k:'Throughput',v:'58',u:'คัน/ชม.',tr:'▲ 9%',c:'up'},
+  ];
+}
+function animateNum(el,to){ const dur=650,st=performance.now(); const step=t=>{const p=Math.min((t-st)/dur,1),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e);if(p<1)requestAnimationFrame(step);}; requestAnimationFrame(step); }
+function mgKpiRender(anim){ const el=document.getElementById('mg-kpis'); if(!el) return; const ks=liveKpis(); el.innerHTML=ks.map(c=>`<div class="mg-kpi ${c.acc?'acc':''}"><span class="tr ${c.c}">${c.tr}</span><div class="k">${c.k}</div><div class="v">${c.v}</div><div class="u">${c.u}</div></div>`).join(''); if(anim){ el.querySelectorAll('.v').forEach((v,i)=>{ if(typeof ks[i].v==='number') animateNum(v,ks[i].v); }); } }
+function mgRender(){
+  mgKpiRender(true);
+  document.getElementById('mg-livedeck').innerHTML=MLIVE.map(d=>`<div class="mg-dk"><div class="t"><span class="nm">${d.nm}</span><span class="mt">รอ <b>${d.w}</b> คิว · ใช้งาน ${d.b} ช่อง · <b>${d.u}%</b></span></div><div class="mg-track"><i style="width:${d.u}%;background:${mUcol(d.u)}"></i></div></div>`).join('');
+  document.getElementById('mg-feed').innerHTML=MFEED.map(f=>`<div class="f"><span class="ic" style="background:${f.c}"></span><div><span class="tt">${f.t}</span> ${f.m}</div></div>`).join('');
+  document.getElementById('mg-peak').innerHTML=mPeak();
+  document.getElementById('mg-seg').innerHTML=mSeg();
+  document.getElementById('mg-cmp').innerHTML=mCmp();
+  document.querySelector('#mg-tbl tbody').innerHTML=MSUM.map(d=>`<tr><td><span class="nm">${d.nm}</span></td><td data-label="เข้า">${d.in}</td><td data-label="เฉลี่ยรอ">${d.w} น.</td><td data-label="เฉลี่ยลงของ">${d.l} น.</td><td data-label="สถานะ" style="text-align:right">${mChip(d.w)}</td></tr>`).join('');
+  const pk=MH[MA.indexOf(Math.max(...MA))],pw=Math.max(...MW),bn=MSUM.slice().sort((a,b)=>b.w-a.w)[0];
+  document.getElementById('mg-ins').innerHTML=`💡 <b>ข้อสังเกตวันนี้:</b> ช่วงพีคคือ <b>${pk}:00</b> (รถเข้าสูงสุด ${Math.max(...MA)} คัน) เวลารอแตะ <b>${pw} นาที</b> · คอขวดหลักคือ <b>${bn.nm}</b> (รอเฉลี่ย ${bn.w} นาที) — พิจารณาเพิ่มช่อง/กำลังคนช่วงเช้าและที่จุด ${bn.nm}`;
+}
+
+/* ===== Display จอใหญ่ (Manager) ===== */
+const OPEN_H=8;
+let DISP={
+  Normal:{bay:'Bay 12',cur:'N-045',curQty:230,t:Date.now()-252000,wait:[{n:'N-046',w:'1:10',ffp:true},{n:'N-047',w:'2:40'},{n:'N-048',w:'3:55'}],done:18,parcels:4120},
+  Oversize:{bay:'Bay 4',cur:'O-012',curQty:95,t:Date.now()-510000,wait:[{n:'O-013',w:'0:50'},{n:'O-014',w:'6:30',alert:true}],done:7,parcels:980},
+  B2B:{bay:'B2B',cur:null,curQty:0,t:0,wait:[{n:'B-002',w:'1:25'}],done:5,parcels:2200},
+  KTB:{bay:'KTB',cur:'K-003',curQty:60,t:Date.now()-125000,wait:[],done:9,parcels:1450},
+  Return:{bay:'Bay 20',cur:null,curQty:0,t:0,wait:[{n:'R-005',w:'2:05'}],done:4,parcels:310},
+};
+let jumpSeq=51;
+function hoursOpen(){ const n=new Date(); return Math.max(n.getHours()+n.getMinutes()/60-OPEN_H,0.5); }
+function pphOf(d){ return Math.round(DISP[d].parcels/hoursOpen()); }
+function dFmt(t){ if(!t) return '--:--'; const s=Math.floor((Date.now()-t)/1000); return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+function mgSub(v){
+  document.getElementById('mst-dash').classList.toggle('on',v==='dash');
+  document.getElementById('mst-disp').classList.toggle('on',v==='disp');
+  document.getElementById('mg-dash').style.display=v==='dash'?'':'none';
+  document.getElementById('mg-display').style.display=v==='disp'?'':'none';
+  if(v==='disp') dispRender();
+}
+function dispRender(){
+  const ds=Object.keys(DISP).sort((a,b)=>(a==='B2B'?-1:b==='B2B'?1:0));
+  const totP=ds.reduce((a,d)=>a+DISP[d].parcels,0), totD=ds.reduce((a,d)=>a+DISP[d].done,0);
+  const inSys=ds.reduce((a,d)=>a+DISP[d].wait.length+(DISP[d].cur?1:0),0);
+  document.getElementById('disp-kpi').innerHTML=`
+    <div class="dk"><div class="v g">${Math.round(totP/hoursOpen())}</div><div class="l">PPH รวม (พัสดุ/ชม.)</div></div>
+    <div class="dk"><div class="v">${totP.toLocaleString()}</div><div class="l">ยอดงานวันนี้ (ชิ้น)</div></div>
+    <div class="dk"><div class="v">${totD}</div><div class="l">คันเสร็จแล้ว</div></div>
+    <div class="dk"><div class="v">${inSys}</div><div class="l">รถในระบบตอนนี้</div></div>`;
+  document.getElementById('disp-grid').innerHTML=ds.map(d=>{
+    const c=DISP[d];
+    const cur=c.cur?`<div class="dcur"><div class="row1"><span class="tk">${c.cur}</span><span class="bay">${c.bay}</span></div><div class="meta"><span>กำลังลงของ <b>${dFmt(c.t)}</b></span></div></div>`:`<div class="dcur empty">🅿️ ${c.bay} ว่าง · รอเรียกคิว</div>`;
+    const waits=c.wait.length?c.wait.map(w=>`<div class="dwait ${w.jump?'jump':w.ffp?'ffp':w.alert?'alert':''}"><span class="tk">${w.n}</span>${w.jump?'<span class="dflag j">⚡ แทรก</span>':w.ffp?'<span class="dflag f">ของสด</span>':w.alert?'<span class="dflag a">ไม่เข้า</span>':''}<span class="w">${w.w}</span></div>`).join(''):'<div style="color:#6a7da3;font-size:11px;padding:4px">ไม่มีคิวรอ</div>';
+    return `<div class="dcol"><div class="dcol-h"><span class="nm">${d}</span><span class="cnt">${c.wait.length}</span></div>${cur}${waits}<div class="dcol-f"><div><span class="pph">${pphOf(d)}</span> <span class="pl">PPH · ${c.parcels.toLocaleString()} ชิ้น</span></div><button class="djump" onclick="dispOpen('${d}')">⚡ แทรกคิว</button></div></div>`;
+  }).join('');
+}
+function dispOpen(d){
+  document.getElementById('disp-card').innerHTML=`
+    <div style="font-weight:800;font-size:16px">⚡ แทรกคิว — ${d}</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:3px">เด้งขึ้นหัวคิว เรียกคันถัดไปทันที · เลขคิวเดิมไม่หาย ไม่รันใหม่</div>
+    <div class="fld" style="margin-top:13px"><span class="lb">ทะเบียน/เลขใบงานที่จะแทรก</span><input class="inp2" id="dj-plate" placeholder="เช่น 8งด 5521"></div>
+    <div class="fld"><span class="lb">เหตุผลการแทรก</span><select class="inp2" id="dj-reason"><option>ของด่วน</option><option>VIP</option><option>เคสพิเศษ</option><option>อื่นๆ</option></select></div>
+    <div class="fld"><span class="lb">ลงชื่อผู้สั่งแทรก (บังคับ)</span><input class="inp2" id="dj-by" placeholder="ชื่อ-สกุล ผู้อนุมัติ"></div>
+    <div class="cm-warn" style="background:#fff7e6;border-color:#ffe0a3;color:#8a5a00">📝 บันทึก audit log: ใคร/เวลา/เหตุผล → ออกใน Excel</div>
+    <div class="cm-act"><button class="cm-call" style="background:var(--bad);color:#fff" onclick="dispDoInsert('${d}')">⚡ ยืนยันแทรกคิว</button><button class="cm-x" onclick="dispClose()">ยกเลิก</button></div>`;
+  document.getElementById('disp-modal').classList.add('on');
+}
+function dispClose(){document.getElementById('disp-modal').classList.remove('on');}
+function dispDoInsert(d){
+  const by=document.getElementById('dj-by').value.trim();
+  if(!by){ showToast('⚠️ กรุณาลงชื่อผู้สั่งแทรกก่อน','warn'); return; }
+  const plate=document.getElementById('dj-plate').value.trim()||'(ไม่ระบุ)';
+  const reason=document.getElementById('dj-reason').value;
+  const pfx={Normal:'N',Oversize:'O',B2B:'B',KTB:'K',Return:'R'}[d];
+  const tk=pfx+'-0'+(jumpSeq++);
+  DISP[d].wait.unshift({n:tk,w:'แทรก',jump:true,by,reason,plate});
+  dispRender();
+  const col=P3.find(c=>c.d===d);
+  if(col){ col.q.unshift({n:tk,pl:plate,vn:'(แทรกคิว)',ph:'-',dr:by,tt:'-',w:'0:00',jump:true}); p3Render(); }
+  if(d==='Normal'){ sQueue.unshift({tk,pl:plate,jump:true,by,reason,t:Date.now()}); sJump={tk,by,reason}; sRender(); }
+  dispClose();
+  showToast('⚡ แทรกคิว '+tk+' ('+reason+') โดย '+by,'info');
+}
+
+/* ===== Excel export (ครบทุก timestamp) ===== */
+function mgExport(){
+  const hdr=['วันที่','ใบงาน','ทะเบียน','Vendor','ประเภทรถ','Deck','เลขคิว','Bay','FFP','เช็คอิน(จุด1)','ออกคิว(จุด2)','เรียกคิว','เข้า Deck','เสร็จ','จุด1→2(นาที)','รอคิว(นาที)','เรียก→เข้า(นาที)','ลงของ(นาที)','รวมทั้งหมด(นาที)','จำนวนพัสดุ(ชิ้น)','PPH จุดลงของ(ชิ้น/ชม.)'];
+  const rows=[
+    ['2026-06-04','WO-0471','6พล 4471','สปีด เอ็กซ์เพรส','Depot','Normal','N-045','Bay 12','-','08:38:40','08:42:10','08:45:30','08:46:05','08:54:20','3.5','3.3','0.6','8.2','15.7',285],
+    ['2026-06-04','WO-0472','1กข 1875','สปีด เอ็กซ์เพรส','Depot','Normal','N-046','Bay 7','ของสด','08:46:30','08:50:02','08:51:12','08:51:40','08:58:10','3.5','1.2','0.5','6.5','11.7',210],
+    ['2026-06-04','WO-0473','7นพ 3716','เคอรี่','TR','Normal','N-047','Bay 9','-','08:52:10','08:55:40','08:58:20','08:58:55','09:07:30','3.5','2.7','0.6','8.6','15.3',320],
+    ['2026-06-04','WO-0474','9ฮก 7898','นิ่มซี่เส็ง','TR','Oversize','O-013','Bay 4','-','08:57:30','09:01:15','09:02:05','09:02:40','09:14:10','3.8','0.8','0.6','11.5','16.7',195],
+    ['2026-06-04','WO-0475','3บล 2898','สปีด','TR','Oversize','O-014','Bay 5','-','09:01:20','09:05:00','09:11:30','09:12:10','09:25:40','3.7','6.5','0.7','13.5','24.3',240],
+    ['2026-06-04','WO-0476','4คง 3697','ลาลามูฟ','Depot','B2B','B-002','B2B','-','09:04:50','09:08:22','09:09:45','09:10:10','09:18:30','3.5','1.4','0.4','8.3','13.7',168],
+    ['2026-06-04','WO-0477','2มค 7256','เคอรี่','TR','Return','R-005','Bay 20','-','09:09:20','09:12:50','09:14:55','09:15:20','09:21:00','3.5','2.1','0.4','5.7','11.7',142],
+  ];
+  const out=rows.map(r=>{const ld=parseFloat(r[17])||0,qty=r[19];const pph=ld>0?Math.round(qty*60/ld):0;return [...r,pph];});
+  const dd=document.getElementById('mg-date')?document.getElementById('mg-date').value:'2026-06-04';
+  const csv='\ufeff'+[hdr.join(','),...out.map(r=>r.join(','))].join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='HUB-queue-log-'+dd+'.csv';a.click();
+}
+
+/* ===== tabs + clock ===== */
+function setView(m){
+  document.body.classList.remove('vm-phone','vm-tablet','vm-display');
+  document.body.classList.add('vm-'+m);
+  document.querySelectorAll('.vbtn').forEach(b=>b.classList.toggle('on',b.dataset.vm===m));
+}
+document.querySelectorAll('.rt').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.rt').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); document.getElementById('v-'+b.dataset.r).classList.add('on');
+  if(b.dataset.r==='manager') mgKpiRender(true);
+}));
+function tick(){ const d=new Date(); document.getElementById('clk').textContent=d.toTimeString().slice(0,8); const u=document.getElementById('mg-upd'); if(u) u.textContent='อัปเดตล่าสุด '+d.toTimeString().slice(0,5); if(document.getElementById('v-deck').classList.contains('on')) sRender(); if(document.getElementById('v-p3').classList.contains('on')) p3Render(); if(document.getElementById('v-manager').classList.contains('on')) mgKpiRender();
+  const disp=document.getElementById('mg-display');
+  if(disp && disp.style.display!=='none' && document.getElementById('v-manager').classList.contains('on')){
+    document.getElementById('disp-clk').textContent=d.toTimeString().slice(0,8);
+    dispRender();
+  }
+}
+setInterval(tick,1000);
+
+cGo('scan'); p1Render(); p2Render(); p3Render(); sInit(); sRender(); mgRender(); tick(); sLoginInit();
+</script>
+<div class="callmodal" id="cf-modal"><div class="cm-card" id="cf-card"></div></div>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js')
+        .then(reg => console.log('[HUB IQ] SW registered:', reg.scope))
+        .catch(err => console.warn('[HUB IQ] SW failed:', err));
+    });
+  }
+</script>
+</body>
+</html>
